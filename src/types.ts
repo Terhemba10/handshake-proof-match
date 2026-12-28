@@ -1,7 +1,7 @@
-export type ProofKind = 'github' | 'live' | 'linkedin' | 'mission' | 'certificate' | 'challenge'
+export type ProofKind = 'github' | 'live' | 'linkedin' | 'mission' | 'certificate' | 'badge' | 'challenge'
 
 /** How an item was verified. `null` means the student added it themselves. */
-export type CheckedBy = 'account' | 'challenge' | null
+export type VerifiedBy = 'account' | 'challenge' | 'badge' | null
 
 export interface Proof {
   id: string
@@ -11,7 +11,13 @@ export interface Proof {
   /** Shown as text only: every address in this prototype is made up. */
   address?: string
   skills: string[]
-  checkedBy: CheckedBy
+  verifiedBy: VerifiedBy
+}
+
+export interface ChallengePass {
+  skill: string
+  /** Calendar date, YYYY-MM-DD. */
+  passedOn: string
 }
 
 export type HiringStatus = 'anywhere' | 'sponsors' | 'permission'

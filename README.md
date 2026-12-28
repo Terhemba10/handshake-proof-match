@@ -2,20 +2,21 @@
 
 **Live:** https://handshake-proof-match.vercel.app
 
-A prototype of a feature inside a student job search, built for Handshake's "Build Your Take on a Handshake Feature" mission. All people, companies, jobs and links are made up. It is not a Handshake product and uses no Handshake assets.
+A prototype of a feature inside a student job search, built for Handshake's "Build Your Take on a Handshake Feature" mission. All people, companies, jobs, badges and links are made up. It is not a Handshake product and uses no Handshake logo or font files.
 
 ## What it does
 
-Proof Match ranks remote and visa-sponsoring jobs by what a student can prove they can do.
+On each remote or visa-sponsoring job, a student sees three things, in this order:
 
-- Each job shows the matched and missing skills, with the proof behind each one, labelled **Account connected**, **Challenge passed** or **Self-added**.
-- Each job says plainly whether the employer can hire you from where you are. It does not change work permission law.
-- A short challenge turns one missing skill into a proof item, and the ranking updates at once.
-- Applying shows exactly which proof will be sent.
+1. **Can they hire me from here?** Remote from anywhere, sponsors a visa, or needs existing work permission. It does not change work permission law.
+2. **My proof for each skill.** Each item is labelled **Account connected**, **Challenge passed**, **Handshake badge** or **Self-added**. A connected account shows the work is yours, not how good you are.
+3. **My gap and how to close it.**
+
+Supporting this: a passed challenge counts for every job that needs the skill, for 12 months, and match counts, ranking and the Top match badge update at once. Applying shows exactly which proof will be sent.
 
 ## Run it
 
-Needs Node 20.19 or newer.
+Needs Node 20.19+ or 22.12+.
 
 ```
 npm install
@@ -24,7 +25,7 @@ npm test
 npm run build
 ```
 
-Preview the hidden states with `?state=error`, `?state=empty` or `?state=loading`. **Reset demo** clears what is saved in your browser.
+Preview the hidden states with `?state=error`, `?state=empty` or `?state=loading`. **Reset demo** clears everything saved in your browser.
 
 ## AI tools and my rules for working with an agent
 
@@ -44,27 +45,34 @@ The AI suggested naming the feature "Open Door". I rejected it because it didn't
 
 ## One code design choice
 
-The matching rules are pure functions in `src/logic/matching.ts`, separate from the screens. Passing a challenge only adds a proof item: match counts, ranking and the Top match badge are all recalculated from the proof list, so they are never stored and cannot drift out of step. Location is not an input to the score at all. It only decides the hiring label and whether a job is listed.
+**The app saves what you did, not what it worked out.** When you pass a challenge, the browser stores only the skill and the date. Every time the screen draws, `withChallengeProof` in `src/logic/matching.ts` turns passes that are still in date into proof items, and match counts, ranking and Top match are worked out from that list.
 
-## Limitations
+So reuse needs no extra code: any job that asks for the skill sees the same proof. Expiry needs no timer or clean-up: an old pass simply stops being turned into proof. And stored numbers cannot drift out of step, because none are stored. These functions know nothing about the screen or the clock (today's date is passed in), so tests can check what happens a year from now.
 
-- **The quiz is easy to game.** It is four multiple-choice questions with unlimited retries, so answers can be guessed or shared. "Challenge passed" is weak evidence; a small code task would be stronger.
-- **Ranking favours short job ads.** Jobs rank by the share of skills matched, so a 4 of 4 job sits above a 5 of 6 one, even though the second asks for, and finds, more.
+Location is not an input to the score. It only decides the hiring line and whether a job is listed.
 
-## Assumptions
+## Assumptions and what already exists elsewhere
+
+Not new:
+
+- Reusable assessments, for example on Mercor.
+- Handshake's work authorization filters and verified skill badges.
+
+What this prototype brings is proof, gaps and hiring eligibility together on the job itself.
+
+Assumptions:
 
 - A skill is matched if one proof item supports it. In a real product, deciding which skills a repo or role supports is the hard part; here it is written by hand.
-- "Account connected" means the work is the student's, not that its quality was assessed.
+- Only challenge passes expire. Connected accounts and badges do not in this prototype.
 - "Visible to employers" controls discovery by other employers. The employer you apply to receives the listed proof either way.
 - Only one skill (automated testing) has a challenge.
 - Hiring labels would come from the employer and need checking per country.
 
-## How I would tell whether it helps students
+## Limitations
 
-Compare students who have Proof Match with students who do not:
+- **A short quiz is weak evidence and easy to game.** A real version should use a small practical task, and employers decide whether to accept it.
+- **Ranking by share favours jobs with fewer requirements.** A 4 of 4 job sits above a 5 of 6 one.
 
-- Share of applications that get an employer reply or interview, especially for students outside the US, UK and Canada. This is the main measure.
-- Applications to jobs that cannot hire the student. This should fall.
-- Share of students who take a challenge after seeing a missing skill, and pass.
+## How I'd tell if it works
 
-Watch for harm: students applying to fewer jobs because a low score put them off, or students with few projects being ranked out of sight.
+Students apply to more jobs they can actually be hired for, and get more interviews.

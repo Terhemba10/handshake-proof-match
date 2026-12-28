@@ -139,13 +139,19 @@ main { flex: 1; min-width: 0; padding: 20px 20px 80px; }
 .back { display: none; align-self: flex-start; }
 .hire { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 .hire p + p { margin-top: 4px; }
-.skill { border-top: 1px solid var(--line); padding: 14px 0; }
+.skill { border-top: 1px solid var(--line); padding: 12px 0; }
 .skill-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .state { border-radius: 4px; padding: 1px 8px; font-size: 13px; font-weight: 700; flex: none; }
 .state.yes { background: var(--ok-bg); color: var(--ok); }
 .state.no { background: var(--warn-bg); color: var(--warn); }
-.proof { display: flex; flex-direction: column; gap: 10px; }
-.proof li { background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.proof { display: flex; flex-direction: column; gap: 8px; }
+.proof li { background: var(--soft); border-radius: 8px; padding: 8px 12px; }
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; margin-bottom: 8px; }
+.detail h3 { font-size: 17px; }
+.detail h3:focus { outline: 0; }
+.detail section { scroll-margin-top: calc(var(--topbar) + 12px); }
+.title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.gap { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .proof .address { font-family: ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
 .proof-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: center; }
 
@@ -154,7 +160,7 @@ main { flex: 1; min-width: 0; padding: 20px 20px 80px; }
   border-radius: 4px; border: 1px solid var(--control); background: #fff;
   padding: 1px 8px; font-size: 12px; font-weight: 700;
 }
-.badge.checked { background: var(--primary); border-color: var(--primary); color: #fff; }
+.badge.verified { background: var(--primary); border-color: var(--primary); color: #fff; }
 .tooltip {
   position: absolute; z-index: 5; right: 0; top: calc(100% + 6px); width: min(240px, 70vw);
   background: #121212; color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 13px;
@@ -183,6 +189,13 @@ pre { margin: 0 0 8px; padding: 10px 12px; background: var(--soft); border-radiu
 .skeleton { height: 130px; border-radius: 8px; background: var(--soft); animation: pulse 1s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Two panes: the detail stays in view and scrolls on its own. */
+@media (min-width: 1060px) {
+  .detail { position: sticky; top: calc(var(--topbar) + 12px); max-height: calc(100vh - var(--topbar) - 24px); overflow-y: auto; }
+  .detail > * { flex-shrink: 0; }
+  .detail section { scroll-margin-top: 16px; }
+}
 
 /* One column: the job detail takes over the whole screen. */
 @media (max-width: 1059px) {

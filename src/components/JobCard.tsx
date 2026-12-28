@@ -23,12 +23,6 @@ export function JobCard({ match, selected, applied, onOpen }: Props) {
           {job.title}
         </button>
       </h3>
-      <p className="small">
-        {job.pay} · {job.jobType}
-      </p>
-      <p className="small muted">
-        {job.dates} · Posted {formatPosted(job.posted)}
-      </p>
       <div className="row">
         <HiringTag status={job.hiring} />
         {match.topMatch && <span className="tag top">Top match</span>}
@@ -40,6 +34,12 @@ export function JobCard({ match, selected, applied, onOpen }: Props) {
       <div className="meter" aria-hidden="true">
         <span style={{ width: `${match.share * 100}%` }} />
       </div>
+      <p className="small">
+        {job.pay} · {job.jobType}
+      </p>
+      <p className="small muted">
+        {job.dates} · Posted {formatPosted(job.posted)}
+      </p>
     </li>
   )
 }

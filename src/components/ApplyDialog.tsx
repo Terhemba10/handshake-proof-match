@@ -71,7 +71,7 @@ export function ApplyDialog({ match, savedVisibility, onSubmit, onClose }: Props
                     <br />
                     <span className="muted">{item.skills.filter((s) => job.skills.includes(s)).join(', ')}</span>
                   </span>
-                  <span className="small muted">{proofLabel(item.checkedBy).label}</span>
+                  <span className="small muted">{proofLabel(item.verifiedBy).label}</span>
                 </li>
               ))}
             </ul>

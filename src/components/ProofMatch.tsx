@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { jobs } from '../data/jobs'
 import { student } from '../data/student'
+import { toDateString } from '../logic/expiry'
 import { matchJob, rankJobs, withChallengeProof } from '../logic/matching'
 import { useDemoState } from '../state/useDemoState'
 import { useMediaQuery } from '../state/useMediaQuery'
@@ -29,7 +30,8 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
     return () => clearTimeout(timer)
   }, [status, retried])
 
-  const proof = withChallengeProof(student.proof, demo.passedSkills)
+  const today = toDateString(new Date())
+  const proof = withChallengeProof(student.proof, demo.passes, today)
   const ranked = preview === 'empty' ? [] : rankJobs(jobs, proof, showPermission)
   const needle = query.trim().toLowerCase()
   const visible = ranked.filter(({ job }) =>
@@ -77,6 +79,8 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
           onClick={() => {
             demo.reset()
             setShowPermission(false)
+            setDialog(null)
+            onClearQuery()
             route.close()
           }}
         >
@@ -121,6 +125,8 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
             <JobDetail
               key={selected.job.id}
               match={selected}
+              passes={demo.passes}
+              today={today}
               applied={demo.appliedJobIds.includes(selected.job.id)}
               onBack={route.close}
               onChallenge={() => {

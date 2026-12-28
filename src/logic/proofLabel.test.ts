@@ -6,14 +6,15 @@ describe('proofLabel', () => {
   it('names how each item was verified', () => {
     expect(proofLabel('account').label).toBe('Account connected')
     expect(proofLabel('challenge').label).toBe('Challenge passed')
+    expect(proofLabel('badge').label).toBe('Handshake badge')
     expect(proofLabel(null).label).toBe('Self-added')
   })
 
   it('does not claim a connected account shows skill level', () => {
-    expect(proofLabel('account').tooltip).toContain('not how good it is')
+    expect(proofLabel('account').tooltip).toContain('not how good you are')
   })
 
   it('labels a passed challenge as such', () => {
-    expect(proofLabel(challengeProof('SQL').checkedBy).label).toBe('Challenge passed')
+    expect(proofLabel(challengeProof({ skill: 'SQL', passedOn: '2026-12-28' }).verifiedBy).label).toBe('Challenge passed')
   })
 })

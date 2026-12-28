@@ -84,7 +84,7 @@ export const jobs: Job[] = [
     hiring: 'sponsors',
     hiringNote: 'The employer sponsors eligible hires. A visa still has to be approved.',
     about: 'Keep energy-meter data pipelines healthy and documented.',
-    skills: ['Python', 'SQL', 'Docker', 'Airflow'],
+    skills: ['Python', 'SQL', 'Docker', 'Airflow', 'Automated testing'],
   },
   {
     id: 'quillbyte-support',

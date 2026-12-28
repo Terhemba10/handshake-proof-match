@@ -3,14 +3,14 @@ import { challenge } from '../data/challenge'
 import { jobs } from '../data/jobs'
 import { student } from '../data/student'
 import type { Job, Proof } from '../types'
-import { gradeChallenge, matchJob, rankJobs, withChallengeProof } from './matching'
+import { gradeChallenge, jobsNeeding, matchJob, rankJobs, withChallengeProof } from './matching'
 
 const job = (over: Partial<Job> = {}): Job => ({
   id: 'j', company: 'C', title: 'T', pay: '', jobType: '', dates: '', posted: '2026-12-01',
   location: '', hiring: 'anywhere', hiringNote: '', about: '', skills: ['A', 'B', 'C'], ...over,
 })
-const proof = (id: string, skills: string[], checked = false): Proof => ({
-  id, kind: 'github', title: id, detail: '', skills, checkedBy: checked ? 'account' : null,
+const proof = (id: string, skills: string[], verified = false): Proof => ({
+  id, kind: 'github', title: id, detail: '', skills, verifiedBy: verified ? 'account' : null,
 })
 
 describe('matchJob', () => {
@@ -22,7 +22,7 @@ describe('matchJob', () => {
 
   it('counts each verified proof item once, and only if it supports the job', () => {
     const m = matchJob(job(), [proof('p', ['A', 'B'], true), proof('q', ['Z'], true)])
-    expect(m.checkedProofCount).toBe(1)
+    expect(m.verifiedProofCount).toBe(1)
   })
 
   it('needs every skill and 3 verified skills for Top match', () => {
@@ -55,6 +55,7 @@ describe('rankJobs', () => {
 })
 
 describe('demo data', () => {
+  const today = '2026-12-28'
   const lumenfold = jobs.find((j) => j.id === 'lumenfold-frontend')!
 
   it('starts the top software job at 5 of 6 without a badge', () => {
@@ -63,7 +64,7 @@ describe('demo data', () => {
   })
 
   it('moves it to 6 of 6, Top match and first place after the challenge', () => {
-    const after = withChallengeProof(student.proof, [challenge.skill])
+    const after = withChallengeProof(student.proof, [{ skill: challenge.skill, passedOn: today }], today)
     const [first] = rankJobs(jobs, after, false)
     expect(first.job.id).toBe(lumenfold.id)
     expect([first.matchedCount, first.topMatch]).toEqual([6, true])
@@ -72,6 +73,34 @@ describe('demo data', () => {
   it('has at least 8 jobs and all three hiring labels', () => {
     expect(jobs.length).toBeGreaterThanOrEqual(8)
     expect(new Set(jobs.map((j) => j.hiring)).size).toBe(3)
+  })
+})
+
+describe('reusing a passed challenge', () => {
+  const passes = [{ skill: challenge.skill, passedOn: '2026-12-28' }]
+  const needing = jobsNeeding(jobs, challenge.skill)
+  const score = (id: string, today: string, list = passes) =>
+    matchJob(jobs.find((j) => j.id === id)!, withChallengeProof(student.proof, list, today)).matchedCount
+
+  it('raises the match on every job that needs the skill', () => {
+    expect(needing.length).toBeGreaterThanOrEqual(3)
+    for (const job of needing) {
+      expect(score(job.id, '2026-12-28')).toBe(score(job.id, '2026-12-28', []) + 1)
+    }
+  })
+
+  it('counts the jobs from the data', () => {
+    expect(needing.map((j) => j.id).sort()).toEqual(
+      ['harborfinch-web', 'lumenfold-frontend', 'orrery-swe', 'pallas-data'],
+    )
+    expect(jobsNeeding(jobs, 'No such skill')).toEqual([])
+  })
+
+  it('stops counting after 12 months, and ranking follows', () => {
+    expect(score('lumenfold-frontend', '2027-12-27')).toBe(6)
+    expect(score('lumenfold-frontend', '2027-12-28')).toBe(5)
+    const later = withChallengeProof(student.proof, passes, '2027-12-28')
+    expect(rankJobs(jobs, later, false)[0].job.id).not.toBe('lumenfold-frontend')
   })
 })
 

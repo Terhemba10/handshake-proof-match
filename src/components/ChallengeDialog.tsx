@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { challenge } from '../data/challenge'
-import { gradeChallenge } from '../logic/matching'
+import { jobs } from '../data/jobs'
+import { expiresOn, formatDate, toDateString } from '../logic/expiry'
+import { gradeChallenge, jobsNeeding } from '../logic/matching'
 import { Modal } from './Modal'
 
 interface Props {
@@ -17,6 +19,9 @@ export function ChallengeDialog({ onPass, onClose }: Props) {
   useEffect(() => {
     if (result) outcome.current?.focus()
   }, [result])
+
+  const needing = jobsNeeding(jobs, challenge.skill)
+  const needPermission = needing.filter((job) => job.hiring === 'permission').length
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -40,13 +45,13 @@ export function ChallengeDialog({ onPass, onClose }: Props) {
       {result ? (
         <>
           <div className="dialog-body" ref={outcome} tabIndex={-1}>
-            <h3>{result.passed ? 'You passed' : 'Not yet'}</h3>
+            <h3>{result.passed ? `Passed. Counts for ${needing.length} jobs` : 'Not yet'}</h3>
             <p>
               You got {result.correct} of {result.total}. You need {challenge.passMark} to pass.
             </p>
             <p className="muted">
               {result.passed
-                ? `${challenge.skill} now has a “Challenge passed” proof item, and your matches are updated.`
+                ? `${needing.length - needPermission} of them are remote or visa-sponsoring, and ${needPermission} ${needPermission === 1 ? 'needs' : 'need'} existing work permission. Your matches are updated. This pass counts until ${formatDate(expiresOn(toDateString(new Date())))}.`
                 : 'Nothing was added to your profile, and employers do not see this attempt. You can try again.'}
             </p>
           </div>

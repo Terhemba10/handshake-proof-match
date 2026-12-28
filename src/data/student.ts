@@ -15,7 +15,7 @@ export const student: Student = {
       detail: 'Personal project. A queue board for a walk-in clinic, with a small API.',
       address: 'github.example/zawadi-o/clinic-queue',
       skills: ['JavaScript', 'React', 'Git', 'REST APIs'],
-      checkedBy: 'account',
+      verifiedBy: 'account',
     },
     {
       id: 'clinic-live',
@@ -24,7 +24,7 @@ export const student: Student = {
       detail: 'The deployed version of clinic-queue.',
       address: 'clinic-queue.example',
       skills: ['React', 'HTML & CSS'],
-      checkedBy: null,
+      verifiedBy: null,
     },
     {
       id: 'planner-repo',
@@ -33,7 +33,7 @@ export const student: Student = {
       detail: 'Class project, team of three. Timetable clash checker.',
       address: 'github.example/zawadi-o/course-planner',
       skills: ['TypeScript', 'Git', 'SQL'],
-      checkedBy: 'account',
+      verifiedBy: 'account',
     },
     {
       id: 'library-role',
@@ -41,7 +41,7 @@ export const student: Student = {
       title: 'Web volunteer, neighbourhood library',
       detail: 'LinkedIn experience, 2025–2026. Kept the site current and wrote help pages.',
       skills: ['HTML & CSS', 'Communication', 'Technical writing'],
-      checkedBy: 'account',
+      verifiedBy: 'account',
     },
     {
       id: 'a11y-mission',
@@ -49,7 +49,7 @@ export const student: Student = {
       title: 'Accessibility audit mission',
       detail: 'Completed mission: audited a sign-up form and reported fixes.',
       skills: ['Accessibility', 'Technical writing'],
-      checkedBy: 'account',
+      verifiedBy: 'account',
     },
     {
       id: 'data-cert',
@@ -57,7 +57,7 @@ export const student: Student = {
       title: 'Data analysis certificate',
       detail: 'Online course, 2026. Uploaded by the student.',
       skills: ['Python', 'Spreadsheets', 'Data visualization'],
-      checkedBy: null,
+      verifiedBy: null,
     },
     {
       id: 'fare-repo',
@@ -66,7 +66,23 @@ export const student: Student = {
       detail: 'Personal project. Charts how minibus fares change by hour.',
       address: 'github.example/zawadi-o/matatu-fare-tracker',
       skills: ['Python', 'Data visualization', 'Git'],
-      checkedBy: 'account',
+      verifiedBy: 'account',
+    },
+    {
+      id: 'sql-badge',
+      kind: 'badge',
+      title: 'SQL foundations',
+      detail: 'Made-up badge for this prototype.',
+      skills: ['SQL'],
+      verifiedBy: 'badge',
+    },
+    {
+      id: 'comms-badge',
+      kind: 'badge',
+      title: 'Workplace communication',
+      detail: 'Made-up badge for this prototype.',
+      skills: ['Communication'],
+      verifiedBy: 'badge',
     },
     {
       id: 'portfolio',
@@ -75,7 +91,7 @@ export const student: Student = {
       detail: 'Wireframes and five interview notes from a campus app redesign.',
       address: 'zawadi-portfolio.example',
       skills: ['Figma', 'User research'],
-      checkedBy: null,
+      verifiedBy: null,
     },
   ],
 }

@@ -5,25 +5,33 @@ A prototype of a new feature inside Handshake's student job search. My entry for
 ## Problem
 I've been blocked from jobs because of where I live, even with skills to offer. Handshake already filters by work authorization, so do NOT just build another location filter. Proof Match ranks jobs by what a person can prove they can do, and says plainly whether the employer can hire them from where they are.
 
+## Headline
+On each job, a student sees their proof for every required skill, the gap to close, and whether the employer can hire them from where they are. Reusing a passed challenge is a supporting feature, not the headline.
+
+Not new, so never present as new: reusable assessments (for example on Mercor), and Handshake's work authorization filters and verified skill badges. What this brings is proof, gaps and hiring eligibility together on the job itself.
+
 ## Users
 Students and recent graduates anywhere in the world, including those whose proof is mostly class, personal or online projects.
 
 ## Scope: one flow, nothing more
-No employer side, no login, no chat, no real integrations.
+No employer side, no login, no chat, no AI interview, no new screens, no real integrations.
 
 1. Job search page with the usual navigation and a new "Proof Match" tab.
-2. Ranked list of remote and visa-sponsoring jobs. Each card: company, title, pay, job type, dates, hiring label, "You match 5 of 6 skills", and a "Top match" badge when earned. A switch, off by default, also shows jobs that need existing work permission.
-3. Job detail. For each required skill, show matched or missing, and the proof behind it: GitHub repo, live link, LinkedIn experience, completed mission or certificate. Label each item "Self-added" or "Checked" (account connected or challenge passed), with a short tooltip.
-4. "Can they hire me from here?" One clear line per job: Remote from anywhere / Sponsors a visa / Needs existing work permission. Never suggest the feature overrides work permission law.
-5. Skill challenge for one missing skill: 3 to 5 questions or a small task, with pass, fail and retry. Passing adds a Checked proof item and updates match count, ranking and badge without reloading.
+2. Ranked list of remote and visa-sponsoring jobs. Each card: company, title, pay, job type, dates, and at a glance the hiring line and "You match 5 of 6 skills", plus a "Top match" badge when earned. A switch, off by default, also shows jobs that need existing work permission.
+3. Job detail leads with three things, in this order:
+   - "Can they hire me from here?" One clear line: Remote from anywhere / Sponsors a visa / Needs existing work permission. Never suggest the feature overrides work permission law.
+   - My proof for each skill: matched or missing, with GitHub repo, live link, LinkedIn experience, completed mission, certificate or (made-up) Handshake badge. Label each item "Account connected", "Challenge passed", "Handshake badge" or "Self-added", with a short tooltip. A connected account shows the work is yours, not how good you are.
+   - My gap and how to close it.
+4. Skill challenge for one missing skill: 3 to 5 questions or a small task, with pass, fail and retry.
+5. A passed challenge counts for every job needing that skill (at least 3 jobs share it) and updates match counts, ranking and "Top match" without reloading. After passing, show "Passed. Counts for N jobs", N calculated from the data. Each pass shows its date and expires after 12 months.
 6. Apply. A review panel showing which proof will be sent, a "Visible to employers" opt-in (off by default), then a confirmation. The card then shows "Applied".
 
 ## Matching rules
 - A skill is matched if at least one proof item supports it.
-- Rank by share of required skills matched, then number of Checked proof items, then newest posting.
-- "Top match" = every required skill matched and at least 3 of them have Checked proof.
+- Rank by share of required skills matched, then number of verified proof items (account connected, challenge passed or Handshake badge), then newest posting.
+- "Top match" = every required skill matched and at least 3 of them have verified proof.
 - Location never changes the skill score. It only drives the hiring label and the switch.
-- Put this logic in pure functions with unit tests.
+- Put this logic in pure functions with unit tests, including reuse, job count, expiry, ranking and reset.
 
 ## Layout
 `reference/mission-sketch.png` is the mission's simplified sketch, not the real Handshake design.
@@ -48,21 +56,23 @@ No employer side, no login, no chat, no real integrations.
 - At least 8 jobs from invented companies, mixing all three hiring labels and different match levels.
 - The top software job starts at 5 of 6, so passing the challenge makes it 6 of 6 and earns "Top match".
 - No real people, no real profile data, no connections to real GitHub, LinkedIn or Handshake.
-- Save challenge results, applications and the visibility choice in localStorage, with a "Reset demo" button.
+- Save challenge results, applications and the visibility choice in localStorage, with a "Reset demo" button that clears everything.
 
 ## How to work
 - Start by writing a short plan and file structure, then carry on building without waiting.
 - Build the page shell first, then the flow one step at a time.
 - After each step, run it, check it in the browser and tell me what to click.
-- Ask before creating the GitHub repo, pushing or deploying. Ask before adding dependencies beyond React, TypeScript, Vite and a test runner.
+- Ask before publishing, pushing or deploying. Vercel is connected to the GitHub repo, so a push to main updates the live site.
+- Show the finished app locally and wait for an OK before pushing.
+- `reference/` is in .gitignore and must never be committed. Ask before adding dependencies beyond React, TypeScript, Vite and a test runner.
 - Tell me if something in this brief is a weak idea, and why.
 
 ## Done means
 - Tests and build pass, with no console errors.
 - The whole flow works by clicking, on desktop and phone width.
-- Public GitHub repo "handshake-proof-match" (user Terhemba10), deployed to Vercel or GitHub Pages, opening in a private window without signing in.
-- README: what it does and how to run it; AI tools used and my rules for working with an agent; one AI output I kept, changed or threw out, and why; one code design choice and why; assumptions; how I'd tell whether it helps students.
+- Public GitHub repo "handshake-proof-match" (user Terhemba10), deployed to Vercel (production, connected to the repo), opening in a private window without signing in.
+- README: what it does and how to run it; AI tools used (Claude for idea shaping and the brief, Claude Code for building) and my rules for working with an agent; the AI output I threw out ("Open Door"); one code design choice and why, explaining the real code in plain words; assumptions and what already exists elsewhere; limitations (short quiz, ranking bias); how I'd tell if it works (more applications to jobs students can be hired for, and more interviews).
 - For the AI-output and working-rules sections, ask me. Don't invent my answers.
 - Help me take a cover screenshot, and compare it side by side with a real Handshake screenshot.
-- Submission description, under 500 characters including the live link. Start from this:
-  "I've been blocked from jobs because of where I live, even with skills to offer. I chose this over another location filter, since Handshake already filters by work authorization. Proof Match ranks remote and visa-sponsoring jobs by proof: GitHub projects, LinkedIn experience and missions. Each job shows your matched skills, the evidence, and whether the employer can hire you from your country."
+- Submission description, under 500 characters including the live link:
+  "I've been blocked from jobs because of where I live, even with skills to offer. Proof Match shows, on each remote or visa-sponsoring job, the proof behind every required skill, the gap to close, and whether the employer can hire you from your country. Close a gap once and it counts on other jobs too. Handshake already has work authorization filters and skill badges; this brings them together with proof on each job. https://handshake-proof-match.vercel.app"

@@ -1,9 +1,10 @@
-import type { Challenge, Job, Proof } from '../types'
+import type { Challenge, ChallengePass, Job, Proof } from '../types'
+import { expiresOn, formatDate, isExpired } from './expiry'
 
 export interface SkillResult {
   skill: string
   matched: boolean
-  checked: boolean
+  verified: boolean
   proof: Proof[]
 }
 
@@ -15,11 +16,11 @@ export interface JobMatch {
   /** matchedCount / total, from 0 to 1. */
   share: number
   /** Distinct verified proof items that support a required skill. */
-  checkedProofCount: number
+  verifiedProofCount: number
   topMatch: boolean
 }
 
-export const TOP_MATCH_CHECKED_SKILLS = 3
+export const TOP_MATCH_VERIFIED_SKILLS = 3
 
 export function matchJob(job: Job, proof: Proof[]): JobMatch {
   const skills = job.skills.map((skill): SkillResult => {
@@ -27,14 +28,14 @@ export function matchJob(job: Job, proof: Proof[]): JobMatch {
     return {
       skill,
       matched: support.length > 0,
-      checked: support.some((item) => item.checkedBy !== null),
+      verified: support.some((item) => item.verifiedBy !== null),
       proof: support,
     }
   })
   const matchedCount = skills.filter((s) => s.matched).length
-  const checkedSkillCount = skills.filter((s) => s.checked).length
-  const checkedIds = new Set(
-    skills.flatMap((s) => s.proof.filter((p) => p.checkedBy !== null).map((p) => p.id)),
+  const verifiedSkillCount = skills.filter((s) => s.verified).length
+  const verifiedIds = new Set(
+    skills.flatMap((s) => s.proof.filter((p) => p.verifiedBy !== null).map((p) => p.id)),
   )
   const total = job.skills.length
 
@@ -44,8 +45,8 @@ export function matchJob(job: Job, proof: Proof[]): JobMatch {
     matchedCount,
     total,
     share: total === 0 ? 0 : matchedCount / total,
-    checkedProofCount: checkedIds.size,
-    topMatch: total > 0 && matchedCount === total && checkedSkillCount >= TOP_MATCH_CHECKED_SKILLS,
+    verifiedProofCount: verifiedIds.size,
+    topMatch: total > 0 && matchedCount === total && verifiedSkillCount >= TOP_MATCH_VERIFIED_SKILLS,
   }
 }
 
@@ -53,7 +54,7 @@ export function matchJob(job: Job, proof: Proof[]): JobMatch {
 export function compareMatches(a: JobMatch, b: JobMatch): number {
   return (
     b.share - a.share ||
-    b.checkedProofCount - a.checkedProofCount ||
+    b.verifiedProofCount - a.verifiedProofCount ||
     b.job.posted.localeCompare(a.job.posted)
   )
 }
@@ -71,17 +72,22 @@ export function gradeChallenge(challenge: Challenge, answers: Record<string, num
   return { correct, total: challenge.questions.length, passed: correct >= challenge.passMark }
 }
 
-export function challengeProof(skill: string): Proof {
+export function challengeProof({ skill, passedOn }: ChallengePass): Proof {
   return {
     id: `challenge:${skill}`,
     kind: 'challenge',
     title: `${skill} challenge`,
-    detail: 'Passed the short skill challenge in Proof Match.',
+    detail: `Passed ${formatDate(passedOn)}. Counts until ${formatDate(expiresOn(passedOn))}.`,
     skills: [skill],
-    checkedBy: 'challenge',
+    verifiedBy: 'challenge',
   }
 }
 
-export function withChallengeProof(proof: Proof[], passedSkills: string[]): Proof[] {
-  return [...proof, ...passedSkills.map(challengeProof)]
+/** Adds proof for each passed challenge that has not expired. */
+export function withChallengeProof(proof: Proof[], passes: ChallengePass[], today: string): Proof[] {
+  return [...proof, ...passes.filter((p) => !isExpired(p.passedOn, today)).map(challengeProof)]
+}
+
+export function jobsNeeding(jobs: Job[], skill: string): Job[] {
+  return jobs.filter((job) => job.skills.includes(skill))
 }

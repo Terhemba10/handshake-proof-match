@@ -1,53 +1,20 @@
 import { useEffect, useState } from 'react'
+import { emptyState, loadState, recordApplication, recordPass, saveState } from '../logic/demoState'
+import { toDateString } from '../logic/expiry'
 
-export interface DemoState {
-  passedSkills: string[]
-  appliedJobIds: string[]
-  visibleToEmployers: boolean
-}
-
-const KEY = 'proof-match-demo'
-const empty: DemoState = { passedSkills: [], appliedJobIds: [], visibleToEmployers: false }
-
-const strings = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
-
-function load(): DemoState {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    return {
-      passedSkills: strings(saved?.passedSkills),
-      appliedJobIds: strings(saved?.appliedJobIds),
-      visibleToEmployers: saved?.visibleToEmployers === true,
-    }
-  } catch {
-    return empty
-  }
-}
+const store = () => window.localStorage
 
 export function useDemoState() {
-  const [state, setState] = useState(load)
+  const [state, setState] = useState(() => loadState(store))
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state))
-    } catch {
-      // Storage can be blocked. The demo still works until the tab closes.
-    }
-  }, [state])
+  useEffect(() => saveState(store, state), [state])
 
   return {
     ...state,
     pass: (skill: string) =>
-      setState((s) =>
-        s.passedSkills.includes(skill) ? s : { ...s, passedSkills: [...s.passedSkills, skill] },
-      ),
+      setState((s) => recordPass(s, { skill, passedOn: toDateString(new Date()) })),
     apply: (jobId: string, visibleToEmployers: boolean) =>
-      setState((s) => ({
-        ...s,
-        visibleToEmployers,
-        appliedJobIds: [...new Set([...s.appliedJobIds, jobId])],
-      })),
-    reset: () => setState(empty),
+      setState((s) => recordApplication(s, jobId, visibleToEmployers)),
+    reset: () => setState(emptyState),
   }
 }

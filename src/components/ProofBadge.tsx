@@ -1,11 +1,11 @@
 import { useId, useState } from 'react'
 import { proofLabel } from '../logic/proofLabel'
-import type { CheckedBy } from '../types'
+import type { VerifiedBy } from '../types'
 
-export function ProofBadge({ checkedBy }: { checkedBy: CheckedBy }) {
+export function ProofBadge({ verifiedBy }: { verifiedBy: VerifiedBy }) {
   const [open, setOpen] = useState(false)
   const id = useId()
-  const { label, tooltip } = proofLabel(checkedBy)
+  const { label, tooltip } = proofLabel(verifiedBy)
 
   return (
     <span
@@ -15,7 +15,7 @@ export function ProofBadge({ checkedBy }: { checkedBy: CheckedBy }) {
     >
       <button
         type="button"
-        className={checkedBy ? 'badge checked' : 'badge'}
+        className={verifiedBy ? 'badge verified' : 'badge'}
         aria-describedby={id}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
