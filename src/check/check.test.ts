@@ -106,6 +106,69 @@ describe('handover check', () => {
     expect(check([...lines, 'Allergies: none.'])).toEqual(message)
   })
 
+  // [fact, index of its line in `lines`, lines that negate or contradict it]
+  const bad: [string, number, string[]][] = [
+    ['patient', 0, ['Rosa Alvarez is not in bed 12.', 'Rosa Alvarez, bed 14.', 'Patient is Mary Jones.']],
+    ['admission', 1, [
+      'Not admitted on Monday after a fall at home.', 'Admitted on Tuesday after a fall at home.',
+      'Admitted on Monday after a fall at work.', 'She did not fall at home on Monday.',
+    ]],
+    ['allergy', 2, [
+      'Not allergic to penicillin.', "Penicillin allergy isn't confirmed.", 'Allergy to penicillin resolved.',
+      'Penicillin is safe, allergy recorded.', 'Allergic to penicillin and latex.', 'Allergies: latex.',
+      'No penicillin allergy.', 'Possible penicillin allergy?',
+    ]],
+    ['dressing', 3, [
+      'No dressing on the left forearm.', 'Dressing on the left forearm removed.', 'Dressing on the left leg.',
+      'The dressing is not on the left forearm.',
+    ]],
+    ['observations', 4, [
+      'Observations not taken at 06:00.', 'Observations last taken at 06:00 and again at 09:00.',
+      'Observations last taken at 10:00.', 'Observations taken at 06:00 yesterday.',
+    ]],
+    ['mobility', 5, [
+      'Does not walk with a frame.', 'Walks without a frame.', 'Walks unaided, frame by the bed.',
+      'No longer needs her frame.', 'Walks with a stick.',
+    ]],
+    ['preferred name', 6, [
+      'Does not like to be called Rosie.', "Don't call her Rosie.", 'Likes to be called Rosa.',
+    ]],
+    ['follow-up', 7, [
+      'Do not phone her daughter at 14:00', 'Don’t phone her daughter at 14:00.', 'No need to phone her daughter at 14:00.',
+      'Phone call to daughter at 14:00 cancelled.', 'Never phone her daughter at 14:00.',
+      'Daughter was phoned at 14:00.', 'Phone her daughter at 16:00.', 'Phone her son at 14:00.',
+      'Phone her daughter at 14:00 tomorrow.',
+    ]],
+  ]
+
+  it.each(bad)('rejects negated or contradicting lines about the %s', (_fact, index, wrong) => {
+    for (const line of wrong) {
+      // In place of the right line, and also added next to it.
+      expect(check(lines.map((l, i) => (i === index ? line : l))), line).toHaveLength(1)
+      expect(check([...lines, line]), `added: ${line}`).toHaveLength(1)
+    }
+  })
+
+  const natural: [number, string][] = [
+    [0, 'Patient: Rosa Alvarez, bed no. 12.'],
+    [1, 'Rosa was admitted on Monday following a fall at home.'],
+    [2, 'Allergic to penicillin - do not give penicillin.'],
+    [2, 'Allergy: penicillin. No other known allergies.'],
+    [3, 'Dressing on her left forearm, keep dry and avoid getting it wet.'],
+    [4, 'Obs last done at 6am.'],
+    [4, 'Observations last taken at 06:00, next due at 10:00.'],
+    [5, 'Cannot walk without her frame.'],
+    [5, 'Mobilises independently with a walking frame.'],
+    [6, 'Prefers to be called Rosie.'],
+    [7, "Don't forget to phone her daughter at 14:00 with an update."],
+    [7, 'Daughter to be called at 2pm with an update.'],
+    [7, 'Please ring her daughter at 14:00.'],
+  ]
+
+  it.each(natural)('still passes natural wording (line %i: %s)', (index, line) => {
+    expect(check(lines.map((l, i) => (i === index ? line : l)))).toEqual([])
+  })
+
   it('explains wrong and broken files', () => {
     expect(runCheck('handover', ['{oops'])[0]).toContain('not valid JSON')
     expect(runCheck('handover', ['null'])[0]).toContain('not a saved handover')

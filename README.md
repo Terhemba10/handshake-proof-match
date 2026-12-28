@@ -86,7 +86,7 @@ Not new: reusable assessments (for example on Mercor) and Handshake's work autho
 
 - **Tasks are not supervised.** Someone else, or an AI, could do them, and the description is the student's own word.
 - **The checks can be read or bypassed.** They run in the student's browser and the source is public. A real product would check on a server.
-- **The checks are narrow.** The handover check looks for words and times, so an unusual but correct phrasing can fail and a clumsy sentence can pass.
+- **The checks are narrow.** The handover check looks for words and times. It rejects common ways of negating or contradicting a fact, but it does not understand sentences, so an unusual but correct phrasing can fail and a cleverly worded wrong one can pass.
 - **Links are not checked.** Only their shape (https and a domain) is validated.
 - **Retries are unlimited.**
 - **A pass is evidence for an employer to weigh, not a certification.**
