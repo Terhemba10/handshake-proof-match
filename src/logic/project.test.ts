@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { jobs } from '../data/jobs'
 import { student } from '../data/student'
-import { emptyState, recordProject } from './demoState'
+import { emptyProgress, recordProject } from './demoState'
 import { jobsNeeding, matchJob } from './matching'
 import { projectProof, validateProject } from './project'
 
@@ -50,7 +50,7 @@ describe('an added project', () => {
   })
 
   it('is not saved twice for the same skill and link', () => {
-    const state = recordProject(recordProject(emptyState, project), { ...project, title: 'New name' })
+    const state = recordProject(recordProject(emptyProgress, project), { ...project, title: 'New name' })
     expect(state.projects).toEqual([{ ...project, title: 'New name' }])
   })
 })

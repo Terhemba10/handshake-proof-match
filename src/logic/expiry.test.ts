@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { expiresOn, isExpired, toDateString } from './expiry'
 
-describe('challenge expiry', () => {
+describe('pass expiry', () => {
   it('expires 12 months after the pass', () => {
     expect(expiresOn('2026-12-28')).toBe('2027-12-28')
     expect(isExpired('2026-12-28', '2027-12-27')).toBe(false)

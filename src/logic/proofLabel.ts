@@ -8,10 +8,10 @@ export function proofLabel(verifiedBy: VerifiedBy) {
       tooltip: 'It comes from a connected account. This shows the work is yours, not how good you are.',
     }
   }
-  if (verifiedBy === 'challenge') {
+  if (verifiedBy === 'task') {
     return {
-      label: 'Challenge passed',
-      tooltip: 'You passed a short multiple-choice challenge for this skill.',
+      label: 'Practical task passed',
+      tooltip: 'You passed a practical task for this skill. It was not supervised.',
     }
   }
   if (verifiedBy === 'badge') {

@@ -16,7 +16,7 @@ export function Modal({ title, onClose, children }: Props) {
     dialog.showModal()
     return () => {
       dialog.close()
-      // The button that opened the dialog can be gone, e.g. after a passed challenge.
+      // The button that opened the dialog can be gone, e.g. after a passed task.
       // Then move to the job title, so the updated result is on screen.
       if (opener?.isConnected && !opener.matches(':disabled')) opener.focus({ preventScroll: true })
       else document.getElementById('detail-title')?.focus()

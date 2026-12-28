@@ -1,12 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { challenge } from '../data/challenge'
-import { jobs } from '../data/jobs'
-import { student } from '../data/student'
+import type { Profile } from '../data/profiles'
 import { expiresOn, formatDate, isExpired } from '../logic/expiry'
 import { jobsNeeding, type JobMatch } from '../logic/matching'
-import type { AddedProject, ChallengePass, ProofKind } from '../types'
+import type { AddedProject, ProofKind, TaskPass } from '../types'
 import { ProofBadge } from './ProofBadge'
 import { Strengthen } from './Strengthen'
+import { TaskWorkDetails } from './TaskWorkDetails'
 import { HiringTag } from './Tags'
 
 const kindLabels: Record<ProofKind, string> = {
@@ -16,28 +15,30 @@ const kindLabels: Record<ProofKind, string> = {
   mission: 'Completed mission',
   certificate: 'Certificate',
   badge: 'Skill badge',
-  challenge: 'Skill challenge',
+  task: 'Practical task',
   project: 'Project',
 }
 
 interface Props {
   match: JobMatch
-  passes: ChallengePass[]
+  profile: Profile
+  passes: TaskPass[]
   today: string
   onAddProject: (project: AddedProject) => void
   applied: boolean
   onBack: () => void
-  onChallenge: () => void
+  onStartTask: () => void
   onApply: () => void
 }
 
-export function JobDetail({ match, passes, today, onAddProject, applied, onBack, onChallenge, onApply }: Props) {
+export function JobDetail({ match, profile, passes, today, onAddProject, applied, onBack, onStartTask, onApply }: Props) {
   const { job } = match
+  const { student, jobs, taskSkill } = profile
   const heading = useRef<HTMLHeadingElement>(null)
   const gapHeading = useRef<HTMLHeadingElement>(null)
   const gaps = match.skills.filter((s) => !s.matched)
-  const reach = jobsNeeding(jobs, challenge.skill).length
-  const lapsed = passes.find((p) => p.skill === challenge.skill && isExpired(p.passedOn, today))
+  const reach = jobsNeeding(jobs, taskSkill).length
+  const lapsed = passes.find((p) => p.skill === taskSkill && isExpired(p.passedOn, today))
 
   useEffect(() => {
     // One-column layout: the detail replaces the list, so move to its top.
@@ -76,6 +77,11 @@ export function JobDetail({ match, passes, today, onAddProject, applied, onBack,
           <HiringTag status={job.hiring} />
         </p>
         <p className="small">{job.hiringNote}</p>
+        {job.licence && (
+          <p className="small licence">
+            <strong>Licence needed:</strong> {job.licence} A practical task here does not replace it.
+          </p>
+        )}
         <p className="small muted">
           You are in {student.city}, {student.country}. Proof Match does not change work permission law.
         </p>
@@ -126,6 +132,7 @@ export function JobDetail({ match, passes, today, onAddProject, applied, onBack,
                         </div>
                         <p className="small muted">{item.detail}</p>
                         {item.address && <p className="small address">{item.address}</p>}
+                        {item.work && <TaskWorkDetails work={item.work} />}
                       </li>
                     ))}
                   </ul>
@@ -147,7 +154,7 @@ export function JobDetail({ match, passes, today, onAddProject, applied, onBack,
         {gaps.map(({ skill }) => (
           <div key={skill} className="gap">
             <h4>{skill}</h4>
-            {skill === challenge.skill ? (
+            {skill === taskSkill ? (
               <>
                 {lapsed && (
                   <p className="small error">
@@ -156,17 +163,17 @@ export function JobDetail({ match, passes, today, onAddProject, applied, onBack,
                   </p>
                 )}
                 <p className="small">
-                  Pass a short challenge. It then counts for {reach} jobs that ask for {skill}, for 12
-                  months.
+                  Pass a practical task of about 10 minutes. It then counts for {reach} jobs that ask
+                  for {skill}, for 12 months. It is not supervised.
                 </p>
-                <button type="button" className="btn secondary" onClick={onChallenge}>
-                  Take the {challenge.questions.length}-question challenge
+                <button type="button" className="btn secondary" onClick={onStartTask}>
+                  Start the practical task
                 </button>
               </>
             ) : (
               <p className="small">
                 Add a project, experience or certificate that shows {skill}. This prototype has no
-                challenge for it.
+                practical task for it.
               </p>
             )}
           </div>

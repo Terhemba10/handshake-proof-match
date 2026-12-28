@@ -1,6 +1,12 @@
-import { student } from '../data/student'
+import type { Student } from '../types'
 
-export function TopBar({ query, onQuery }: { query: string; onQuery: (q: string) => void }) {
+interface Props {
+  student: Student
+  query: string
+  onQuery: (q: string) => void
+}
+
+export function TopBar({ student, query, onQuery }: Props) {
   return (
     <header className="topbar">
       <span className="mark" aria-hidden="true">h</span>

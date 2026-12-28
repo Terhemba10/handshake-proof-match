@@ -1,7 +1,14 @@
-export type ProofKind = 'github' | 'live' | 'linkedin' | 'mission' | 'certificate' | 'badge' | 'challenge' | 'project'
+export type ProofKind =
+  | 'github' | 'live' | 'linkedin' | 'mission' | 'certificate' | 'badge' | 'task' | 'project'
 
 /** How an item was verified. `null` means the student added it themselves. */
-export type VerifiedBy = 'account' | 'challenge' | 'badge' | null
+export type VerifiedBy = 'account' | 'task' | 'badge' | null
+
+/** What a student did in a practical task, kept so an employer can read it. */
+export interface TaskWork {
+  answers: string[]
+  note: string
+}
 
 export interface Proof {
   id: string
@@ -12,18 +19,7 @@ export interface Proof {
   address?: string
   skills: string[]
   verifiedBy: VerifiedBy
-}
-
-export interface AddedProject {
-  skill: string
-  title: string
-  link: string
-}
-
-export interface ChallengePass {
-  skill: string
-  /** Calendar date, YYYY-MM-DD. */
-  passedOn: string
+  work?: TaskWork
 }
 
 export type HiringStatus = 'anywhere' | 'sponsors' | 'permission'
@@ -40,6 +36,8 @@ export interface Job {
   location: string
   hiring: HiringStatus
   hiringNote: string
+  /** A professional licence the job legally needs. */
+  licence?: string
   about: string
   skills: string[]
 }
@@ -53,16 +51,14 @@ export interface Student {
   proof: Proof[]
 }
 
-export interface Question {
-  id: string
-  prompt: string
-  code?: string
-  options: string[]
-  answer: number
+export interface AddedProject {
+  skill: string
+  title: string
+  link: string
 }
 
-export interface Challenge {
+export interface TaskPass extends TaskWork {
   skill: string
-  passMark: number
-  questions: Question[]
+  /** Calendar date, YYYY-MM-DD. */
+  passedOn: string
 }

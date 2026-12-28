@@ -1,28 +1,35 @@
 import { useEffect, useState } from 'react'
-import { jobs } from '../data/jobs'
-import { student } from '../data/student'
+import { profiles, type Profile, type ProfileId } from '../data/profiles'
 import { toDateString } from '../logic/expiry'
-import { matchJob, rankJobs, withChallengeProof } from '../logic/matching'
+import { matchJob, rankJobs, withTaskProof } from '../logic/matching'
 import { projectProof } from '../logic/project'
-import { useDemoState } from '../state/useDemoState'
+import type { Demo } from '../state/useDemoState'
 import { useMediaQuery } from '../state/useMediaQuery'
 import { useRoute } from '../state/useRoute'
 import { ApplyDialog } from './ApplyDialog'
-import { ChallengeDialog } from './ChallengeDialog'
 import { JobCard } from './JobCard'
 import { JobDetail } from './JobDetail'
 import { Loading, Message } from './States'
+import { TaskDialog } from './TaskDialog'
+import { taskFor } from './tasks'
 
 // Hidden preview switches for reviewers: add ?state=error, ?state=empty or ?state=loading.
 const preview = new URLSearchParams(window.location.search).get('state')
 
-export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuery: () => void }) {
-  const demo = useDemoState()
+interface Props {
+  demo: Demo
+  profile: Profile
+  query: string
+  onClearQuery: () => void
+}
+
+export function ProofMatch({ demo, profile, query, onClearQuery }: Props) {
+  const { student, jobs, taskSkill } = profile
   const route = useRoute()
   const [showPermission, setShowPermission] = useState(false)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [retried, setRetried] = useState(false)
-  const [dialog, setDialog] = useState<'challenge' | 'apply' | null>(null)
+  const [dialog, setDialog] = useState<'task' | 'apply' | null>(null)
 
   // There is no backend. A short delay stands in for the request.
   useEffect(() => {
@@ -33,7 +40,7 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
 
   const today = toDateString(new Date())
   const proof = [
-    ...withChallengeProof(student.proof, demo.passes, today),
+    ...withTaskProof(student.proof, demo.passes, today),
     ...demo.projects.map(projectProof),
   ]
   const ranked = preview === 'empty' ? [] : rankJobs(jobs, proof, showPermission)
@@ -52,6 +59,14 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
     document.body.classList.toggle('has-selection', fullScreen)
     return () => document.body.classList.remove('has-selection')
   }, [fullScreen])
+
+  /** Closes anything that belongs to the job or student being left. */
+  const clearView = () => {
+    setShowPermission(false)
+    setDialog(null)
+    onClearQuery()
+    route.close()
+  }
 
   if (status === 'loading') return <Loading />
   if (status === 'error') {
@@ -73,6 +88,25 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
 
   return (
     <>
+      <div className="prototype-control list-only">
+        <label htmlFor="demo-student">Demo student</label>
+        <select
+          id="demo-student"
+          value={profile.id}
+          onChange={(e) => {
+            clearView()
+            demo.switchStudent(e.target.value as ProfileId)
+          }}
+        >
+          {profiles.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.student.name} · {p.field}
+            </option>
+          ))}
+        </select>
+        <span className="small muted">Prototype control, not part of the product.</span>
+      </div>
+      <p className="tagline list-only">Show what you can do, wherever you are.</p>
       <div className="toolbar list-only">
         <p className="muted">
           Ranked by what you can prove, for {student.name} in {student.city}, {student.country}.
@@ -82,10 +116,7 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
           className="link-btn"
           onClick={() => {
             demo.reset()
-            setShowPermission(false)
-            setDialog(null)
-            onClearQuery()
-            route.close()
+            clearView()
           }}
         >
           Reset demo
@@ -129,15 +160,16 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
             <JobDetail
               key={selected.job.id}
               match={selected}
+              profile={profile}
               passes={demo.passes}
               today={today}
               onAddProject={demo.addProject}
               applied={demo.appliedJobIds.includes(selected.job.id)}
               onBack={route.close}
-              onChallenge={() => {
+              onStartTask={() => {
                 // Pin the job: passing re-ranks the list.
                 route.open(selected.job.id)
-                setDialog('challenge')
+                setDialog('task')
               }}
               onApply={() => {
                 route.open(selected.job.id)
@@ -148,9 +180,17 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
         </div>
       )}
 
-      {dialog === 'challenge' && <ChallengeDialog onPass={demo.pass} onClose={() => setDialog(null)} />}
+      {dialog === 'task' && (
+        <TaskDialog
+          task={taskFor(taskSkill)}
+          jobs={jobs}
+          onPass={(work) => demo.pass(taskSkill, work)}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'apply' && selected && (
         <ApplyDialog
+          student={student}
           match={selected}
           savedVisibility={demo.visibleToEmployers}
           onSubmit={(visible) => demo.apply(selected.job.id, visible)}

@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { student } from '../data/student'
 import type { JobMatch } from '../logic/matching'
 import { proofLabel } from '../logic/proofLabel'
+import type { Student } from '../types'
 import { Modal } from './Modal'
+import { TaskWorkDetails } from './TaskWorkDetails'
 
 interface Props {
+  student: Student
   match: JobMatch
   savedVisibility: boolean
   onSubmit: (visibleToEmployers: boolean) => void
   onClose: () => void
 }
 
-export function ApplyDialog({ match, savedVisibility, onSubmit, onClose }: Props) {
+export function ApplyDialog({ student, match, savedVisibility, onSubmit, onClose }: Props) {
   const { job } = match
   const [visible, setVisible] = useState(savedVisibility)
   const [sent, setSent] = useState(false)
@@ -72,6 +74,12 @@ export function ApplyDialog({ match, savedVisibility, onSubmit, onClose }: Props
                     <span className="muted">{item.skills.filter((s) => job.skills.includes(s)).join(', ')}</span>
                   </span>
                   <span className="small muted">{proofLabel(item.verifiedBy).label}</span>
+                  {item.work && (
+                    <div className="full">
+                      <p className="small muted">Not supervised.</p>
+                      <TaskWorkDetails work={item.work} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

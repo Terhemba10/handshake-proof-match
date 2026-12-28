@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { proofLabel } from './proofLabel'
-import { challengeProof } from './matching'
+import { taskProof } from './matching'
 
 describe('proofLabel', () => {
   it('names how each item was verified', () => {
     expect(proofLabel('account').label).toBe('Account connected')
-    expect(proofLabel('challenge').label).toBe('Challenge passed')
+    expect(proofLabel('task').label).toBe('Practical task passed')
     expect(proofLabel('badge').label).toBe('Handshake badge')
     expect(proofLabel(null).label).toBe('Self-added')
   })
@@ -14,7 +14,9 @@ describe('proofLabel', () => {
     expect(proofLabel('account').tooltip).toContain('not how good you are')
   })
 
-  it('labels a passed challenge as such', () => {
-    expect(proofLabel(challengeProof({ skill: 'SQL', passedOn: '2026-12-28' }).verifiedBy).label).toBe('Challenge passed')
+  it('says a passed task was not supervised', () => {
+    const proof = taskProof({ skill: 'SQL', passedOn: '2026-12-28', answers: [], note: 'n' })
+    expect(proofLabel(proof.verifiedBy).label).toBe('Practical task passed')
+    expect(proofLabel(proof.verifiedBy).tooltip).toContain('not supervised')
   })
 })

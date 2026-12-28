@@ -1,4 +1,4 @@
-import type { Challenge, ChallengePass, Job, Proof } from '../types'
+import type { Job, Proof, TaskPass } from '../types'
 import { expiresOn, formatDate, isExpired } from './expiry'
 
 export interface SkillResult {
@@ -67,25 +67,21 @@ export function rankJobs(jobs: Job[], proof: Proof[], includeNeedsPermission: bo
     .sort(compareMatches)
 }
 
-export function gradeChallenge(challenge: Challenge, answers: Record<string, number>) {
-  const correct = challenge.questions.filter((q) => answers[q.id] === q.answer).length
-  return { correct, total: challenge.questions.length, passed: correct >= challenge.passMark }
-}
-
-export function challengeProof({ skill, passedOn }: ChallengePass): Proof {
+export function taskProof({ skill, passedOn, answers, note }: TaskPass): Proof {
   return {
-    id: `challenge:${skill}`,
-    kind: 'challenge',
-    title: `${skill} challenge`,
-    detail: `Passed ${formatDate(passedOn)}. Counts until ${formatDate(expiresOn(passedOn))}.`,
+    id: `task:${skill}`,
+    kind: 'task',
+    title: `${skill} practical task`,
+    detail: `Passed ${formatDate(passedOn)}. Counts until ${formatDate(expiresOn(passedOn))}. Not supervised.`,
     skills: [skill],
-    verifiedBy: 'challenge',
+    verifiedBy: 'task',
+    work: { answers, note },
   }
 }
 
-/** Adds proof for each passed challenge that has not expired. */
-export function withChallengeProof(proof: Proof[], passes: ChallengePass[], today: string): Proof[] {
-  return [...proof, ...passes.filter((p) => !isExpired(p.passedOn, today)).map(challengeProof)]
+/** Adds proof for each passed task that has not expired. */
+export function withTaskProof(proof: Proof[], passes: TaskPass[], today: string): Proof[] {
+  return [...proof, ...passes.filter((p) => !isExpired(p.passedOn, today)).map(taskProof)]
 }
 
 export function jobsNeeding(jobs: Job[], skill: string): Job[] {

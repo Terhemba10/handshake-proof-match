@@ -100,7 +100,7 @@ export function Strengthen({ skill, onSave }: Props) {
           onSubmit={submit}
           onKeyDown={(e) => e.key === 'Escape' && close()}
         >
-          {field('title', 'Project title', title, setTitle, titleInput, 'Seat planner')}
+          {field('title', 'Project title', title, setTitle, titleInput, 'Name of your project')}
           {field('link', 'Link', link, setLink, linkInput, 'https://')}
           <p className="small muted">Saved as Self-added. It does not count towards Top match.</p>
           <div className="actions">
