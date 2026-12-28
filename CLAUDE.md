@@ -22,6 +22,7 @@ No employer side, no login, no chat, no AI interview, no new screens, no real in
    - "Can they hire me from here?" One clear line: Remote from anywhere / Sponsors a visa / Needs existing work permission. Never suggest the feature overrides work permission law.
    - My proof for each skill: matched or missing, with GitHub repo, live link, LinkedIn experience, completed mission, certificate or (made-up) Handshake badge. Label each item "Account connected", "Challenge passed", "Handshake badge" or "Self-added", with a short tooltip. A connected account shows the work is yours, not how good you are.
    - My gap and how to close it.
+   - Each matched skill has a "Strengthen" button: an inline form for a project title and a valid link. Saved in localStorage as "Self-added", shown on every job needing that skill and in the apply review, never verified and never counting towards "Top match".
 4. Skill challenge for one missing skill: 3 to 5 questions or a small task, with pass, fail and retry.
 5. A passed challenge counts for every job needing that skill (at least 3 jobs share it) and updates match counts, ranking and "Top match" without reloading. After passing, show "Passed. Counts for N jobs", N calculated from the data. Each pass shows its date and expires after 12 months.
 6. Apply. A review panel showing which proof will be sent, a "Visible to employers" opt-in (off by default), then a confirmation. The card then shows "Applied".

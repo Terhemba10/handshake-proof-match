@@ -1,4 +1,4 @@
-export type ProofKind = 'github' | 'live' | 'linkedin' | 'mission' | 'certificate' | 'badge' | 'challenge'
+export type ProofKind = 'github' | 'live' | 'linkedin' | 'mission' | 'certificate' | 'badge' | 'challenge' | 'project'
 
 /** How an item was verified. `null` means the student added it themselves. */
 export type VerifiedBy = 'account' | 'challenge' | 'badge' | null
@@ -12,6 +12,12 @@ export interface Proof {
   address?: string
   skills: string[]
   verifiedBy: VerifiedBy
+}
+
+export interface AddedProject {
+  skill: string
+  title: string
+  link: string
 }
 
 export interface ChallengePass {

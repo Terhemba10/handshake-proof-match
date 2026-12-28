@@ -3,6 +3,7 @@ import { jobs } from '../data/jobs'
 import { student } from '../data/student'
 import { toDateString } from '../logic/expiry'
 import { matchJob, rankJobs, withChallengeProof } from '../logic/matching'
+import { projectProof } from '../logic/project'
 import { useDemoState } from '../state/useDemoState'
 import { useMediaQuery } from '../state/useMediaQuery'
 import { useRoute } from '../state/useRoute'
@@ -31,7 +32,10 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
   }, [status, retried])
 
   const today = toDateString(new Date())
-  const proof = withChallengeProof(student.proof, demo.passes, today)
+  const proof = [
+    ...withChallengeProof(student.proof, demo.passes, today),
+    ...demo.projects.map(projectProof),
+  ]
   const ranked = preview === 'empty' ? [] : rankJobs(jobs, proof, showPermission)
   const needle = query.trim().toLowerCase()
   const visible = ranked.filter(({ job }) =>
@@ -127,6 +131,7 @@ export function ProofMatch({ query, onClearQuery }: { query: string; onClearQuer
               match={selected}
               passes={demo.passes}
               today={today}
+              onAddProject={demo.addProject}
               applied={demo.appliedJobIds.includes(selected.job.id)}
               onBack={route.close}
               onChallenge={() => {

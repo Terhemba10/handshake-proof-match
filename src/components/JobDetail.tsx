@@ -4,8 +4,9 @@ import { jobs } from '../data/jobs'
 import { student } from '../data/student'
 import { expiresOn, formatDate, isExpired } from '../logic/expiry'
 import { jobsNeeding, type JobMatch } from '../logic/matching'
-import type { ChallengePass, ProofKind } from '../types'
+import type { AddedProject, ChallengePass, ProofKind } from '../types'
 import { ProofBadge } from './ProofBadge'
+import { Strengthen } from './Strengthen'
 import { HiringTag } from './Tags'
 
 const kindLabels: Record<ProofKind, string> = {
@@ -16,19 +17,21 @@ const kindLabels: Record<ProofKind, string> = {
   certificate: 'Certificate',
   badge: 'Skill badge',
   challenge: 'Skill challenge',
+  project: 'Project',
 }
 
 interface Props {
   match: JobMatch
   passes: ChallengePass[]
   today: string
+  onAddProject: (project: AddedProject) => void
   applied: boolean
   onBack: () => void
   onChallenge: () => void
   onApply: () => void
 }
 
-export function JobDetail({ match, passes, today, applied, onBack, onChallenge, onApply }: Props) {
+export function JobDetail({ match, passes, today, onAddProject, applied, onBack, onChallenge, onApply }: Props) {
   const { job } = match
   const heading = useRef<HTMLHeadingElement>(null)
   const gapHeading = useRef<HTMLHeadingElement>(null)
@@ -110,21 +113,24 @@ export function JobDetail({ match, passes, today, applied, onBack, onChallenge, 
                 </span>
               </div>
               {result.matched ? (
-                <ul className="proof">
-                  {result.proof.map((item) => (
-                    <li key={item.id}>
-                      <div className="proof-head">
-                        <p className="small">
-                          <span className="muted">{kindLabels[item.kind]}: </span>
-                          <strong>{item.title}</strong>
-                        </p>
-                        <ProofBadge verifiedBy={item.verifiedBy} />
-                      </div>
-                      <p className="small muted">{item.detail}</p>
-                      {item.address && <p className="small address">{item.address}</p>}
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <ul className="proof">
+                    {result.proof.map((item) => (
+                      <li key={item.id}>
+                        <div className="proof-head">
+                          <p className="small">
+                            <span className="muted">{kindLabels[item.kind]}: </span>
+                            <strong>{item.title}</strong>
+                          </p>
+                          <ProofBadge verifiedBy={item.verifiedBy} />
+                        </div>
+                        <p className="small muted">{item.detail}</p>
+                        {item.address && <p className="small address">{item.address}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                  <Strengthen skill={result.skill} onSave={onAddProject} />
+                </>
               ) : (
                 <p className="small muted">No proof yet.</p>
               )}

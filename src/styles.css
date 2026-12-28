@@ -166,6 +166,15 @@ main { flex: 1; min-width: 0; padding: 20px 20px 80px; }
   background: #121212; color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 13px;
 }
 
+/* Strengthen */
+.strengthen-btn { margin-top: 8px; min-height: 32px; padding: 4px 12px; font-size: 14px; }
+.strengthen { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 600; font-size: 14px; }
+.field input { height: 40px; width: 100%; padding: 0 12px; border-radius: 8px; border: 1px solid var(--control); }
+.field input[aria-invalid='true'] { border-color: var(--bad); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
 /* Dialogs */
 dialog {
   width: min(560px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 32px));

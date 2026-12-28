@@ -12,6 +12,8 @@ On each remote or visa-sponsoring job, a student sees three things, in this orde
 2. **My proof for each skill.** Each item is labelled **Account connected**, **Challenge passed**, **Handshake badge** or **Self-added**. A connected account shows the work is yours, not how good you are.
 3. **My gap and how to close it.**
 
+Each matched skill has a **Strengthen** button to add a project title and link. It is saved in your browser as **Self-added**, shows on every job that needs the skill and is sent with your application, but it never counts as verified or towards Top match.
+
 Supporting this: a passed challenge counts for every job that needs the skill, for 12 months, and match counts, ranking and the Top match badge update at once. Applying shows exactly which proof will be sent.
 
 ## Run it
@@ -72,6 +74,10 @@ Assumptions:
 
 - **A short quiz is weak evidence and easy to game.** A real version should use a small practical task, and employers decide whether to accept it.
 - **Ranking by share favours jobs with fewer requirements.** A 4 of 4 job sits above a 5 of 6 one.
+
+## Next steps
+
+- **Harder "Advanced" challenges.** A longer practical task for each skill, so a student can show more than the basics. Employers would decide how much weight to give it.
 
 ## How I'd tell if it works
 
