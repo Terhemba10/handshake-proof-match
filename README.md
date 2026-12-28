@@ -1,5 +1,7 @@
 # Proof Match
 
+**Live:** https://handshake-proof-match.vercel.app
+
 A prototype of a feature inside a student job search, built for Handshake's "Build Your Take on a Handshake Feature" mission. All people, companies, jobs and links are made up. It is not a Handshake product and uses no Handshake assets.
 
 ## What it does
