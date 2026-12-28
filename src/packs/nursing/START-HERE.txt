@@ -1,0 +1,44 @@
+ASHGROVE WARD HANDOVER: START HERE
+Invented patient and hospital. Practice task for Proof Match, a prototype.
+
+GOAL
+An AI has drafted a shift handover. Correct it so that it matches the patient
+record and leaves nothing important out, then save it.
+
+This checks attention to records. It is not a clinical assessment and does not
+replace a licence. There is no diagnosis or medicine in it.
+
+TOOLS
+A computer is easiest. A web browser. Nothing to install. About 10 minutes.
+
+THE FILE
+handover.html  the record and the sample AI draft. Double-click to open it.
+               The draft contains mistakes.
+
+STEPS
+1. Unzip this folder.
+2. Double-click handover.html.
+3. Read the patient record at the top.
+4. Compare each line of the handover with the record. Edit lines that are wrong.
+   Use "Add a line" for anything left out.
+5. Write times as 24-hour times, like 09:30.
+6. Press "Save handover.json". It goes to your downloads folder.
+
+HOW TO CHECK, AND WHAT COUNTS AS DONE
+Every fact in the record is in your handover, and nothing in the handover
+disagrees with the record. Read it once more, line by line, before saving.
+
+HOW TO PUBLISH FOR FREE (optional)
+This task does not need a link. If you want one, you can upload handover.html
+to a free public GitHub repository. Never publish real patient information.
+
+HOW TO SUBMIT
+1. Open https://handshake-proof-match.vercel.app
+2. Open the Staff Nurse job and go to the practical task.
+3. Under "Submit your work", choose handover.json, then "Check my files".
+4. After it passes, add a project name and a description that says how you used
+   AI.
+
+USING AI
+You can use AI, such as Claude Code, ChatGPT, Codex or Gemini. Say how you used
+it and what you checked yourself.

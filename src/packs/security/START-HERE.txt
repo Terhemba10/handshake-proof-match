@@ -1,0 +1,59 @@
+VELLUM INVOICES: START HERE
+Invented company and data. Practice task for Proof Match, a prototype.
+
+GOAL
+The invoice app has an access control flaw. Find it by sending requests, then
+fix access.js.
+
+THE RULES
+- A signed-out request for an invoice is refused with status 401.
+- A signed-in customer gets their own invoices with status 200.
+- Anyone else's invoice is refused with status 403 or 404, and nothing from the
+  invoice is in the reply.
+- An invoice number that does not exist gets status 404.
+
+TOOLS
+A computer, any text editor, a terminal, and Node.js version 18 or newer
+(free, from nodejs.org). No other installs. About 20 to 30 minutes.
+
+THE FILES
+server.js    the app. It listens only on your own computer. Do not change it.
+access.js    decides who gets which invoice. FIX THIS.
+data.js      made-up users and invoices. You can read it.
+request.js   sends requests from the terminal.
+AI-DRAFT.md  a sample AI draft. It contains a mistake.
+
+STEPS
+1. Unzip this folder.
+2. Open a terminal in this folder. Start the app:
+       node server.js
+3. Leave it running. Open a second terminal in the same folder.
+4. You are signed in as you@sunpatch.example. Try one of your invoices:
+       node request.js 1041
+5. Now try other numbers. To send a request while signed out:
+       node request.js 1041 --signed-out
+6. Read access.js and fix it. Keep the function name getInvoice and the
+   module.exports line. Do not use require inside access.js.
+7. Stop the server with Ctrl+C, start it again, and repeat your requests.
+
+HOW TO CHECK, AND WHAT COUNTS AS DONE
+Your requests get the replies listed under THE RULES, for every customer and
+every invoice, not only the ones in data.js.
+
+HOW TO PUBLISH FOR FREE
+Publish the code, not a running server. With a free GitHub account:
+1. Make a new public repository.
+2. Choose "Add file", then "Upload files", and upload every file in this folder.
+3. Copy the repository's https link.
+Do not put real data or passwords in the files.
+
+HOW TO SUBMIT
+1. Open https://handshake-proof-match.vercel.app
+2. Open the Junior Application Security Analyst job and go to the practical task.
+3. Under "Submit your work", choose access.js, then "Check my files".
+4. After it passes, add a project name, a description that says how you used AI,
+   and your https link.
+
+USING AI
+You can use AI, such as Claude Code, ChatGPT, Codex or Gemini. Say how you used
+it and what you checked yourself.

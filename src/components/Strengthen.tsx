@@ -102,7 +102,7 @@ export function Strengthen({ skill, onSave }: Props) {
         >
           {field('title', 'Project title', title, setTitle, titleInput, 'Name of your project')}
           {field('link', 'Link', link, setLink, linkInput, 'https://')}
-          <p className="small muted">Saved as Self-added. It does not count towards Top match.</p>
+          <p className="small muted">Saved as Self-added. It is not verified.</p>
           <div className="actions">
             <button type="submit" className="btn">
               Save project

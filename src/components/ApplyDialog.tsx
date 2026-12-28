@@ -3,7 +3,7 @@ import type { JobMatch } from '../logic/matching'
 import { proofLabel } from '../logic/proofLabel'
 import type { Student } from '../types'
 import { Modal } from './Modal'
-import { TaskWorkDetails } from './TaskWorkDetails'
+import { SubmissionCard } from './SubmissionCard'
 
 interface Props {
   student: Student
@@ -68,17 +68,19 @@ export function ApplyDialog({ student, match, savedVisibility, onSubmit, onClose
             <ul className="proof">
               {items.map((item) => (
                 <li key={item.id} className="proof-head">
-                  <span className="small">
-                    <strong>{item.title}</strong>
-                    <br />
-                    <span className="muted">{item.skills.filter((s) => job.skills.includes(s)).join(', ')}</span>
-                  </span>
-                  <span className="small muted">{proofLabel(item.verifiedBy).label}</span>
-                  {item.work && (
+                  {item.submission ? (
                     <div className="full">
-                      <p className="small muted">Not supervised.</p>
-                      <TaskWorkDetails work={item.work} />
+                      <SubmissionCard submission={item.submission} />
                     </div>
+                  ) : (
+                    <>
+                      <span className="small">
+                        <strong>{item.title}</strong>
+                        <br />
+                        <span className="muted">{item.skills.filter((s) => job.skills.includes(s)).join(', ')}</span>
+                      </span>
+                      <span className="small muted">{proofLabel(item.verifiedBy).label}</span>
+                    </>
                   )}
                 </li>
               ))}

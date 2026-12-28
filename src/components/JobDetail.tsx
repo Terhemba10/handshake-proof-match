@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import type { Profile } from '../data/profiles'
+import type { Listing } from '../data/jobs'
 import { expiresOn, formatDate, isExpired } from '../logic/expiry'
-import { jobsNeeding, type JobMatch } from '../logic/matching'
-import type { AddedProject, ProofKind, TaskPass } from '../types'
+import type { JobMatch } from '../logic/matching'
+import type { AddedProject, ProofKind, Submission } from '../types'
 import { ProofBadge } from './ProofBadge'
 import { Strengthen } from './Strengthen'
-import { TaskWorkDetails } from './TaskWorkDetails'
+import { SubmissionCard } from './SubmissionCard'
 import { HiringTag } from './Tags'
 
 const kindLabels: Record<ProofKind, string> = {
@@ -21,8 +21,8 @@ const kindLabels: Record<ProofKind, string> = {
 
 interface Props {
   match: JobMatch
-  profile: Profile
-  passes: TaskPass[]
+  listing: Listing
+  submission?: Submission
   today: string
   onAddProject: (project: AddedProject) => void
   applied: boolean
@@ -31,14 +31,13 @@ interface Props {
   onApply: () => void
 }
 
-export function JobDetail({ match, profile, passes, today, onAddProject, applied, onBack, onStartTask, onApply }: Props) {
+export function JobDetail({ match, listing, submission, today, onAddProject, applied, onBack, onStartTask, onApply }: Props) {
   const { job } = match
-  const { student, jobs, taskSkill } = profile
+  const { student } = listing
   const heading = useRef<HTMLHeadingElement>(null)
   const gapHeading = useRef<HTMLHeadingElement>(null)
   const gaps = match.skills.filter((s) => !s.matched)
-  const reach = jobsNeeding(jobs, taskSkill).length
-  const lapsed = passes.find((p) => p.skill === taskSkill && isExpired(p.passedOn, today))
+  const lapsed = submission && isExpired(submission.passedOn, today) ? submission : undefined
 
   useEffect(() => {
     // One-column layout: the detail replaces the list, so move to its top.
@@ -69,6 +68,9 @@ export function JobDetail({ match, profile, passes, today, onAddProject, applied
         <p className="small">
           {job.pay} · {job.jobType} · {job.dates}
         </p>
+        <p className="small muted">
+          Student: {student.name} (invented), {student.headline}, {student.city}, {student.country}
+        </p>
       </header>
 
       <section className="hire" aria-labelledby="hire-title">
@@ -88,10 +90,7 @@ export function JobDetail({ match, profile, passes, today, onAddProject, applied
       </section>
 
       <section aria-labelledby="proof-title">
-        <div className="section-head">
-          <h3 id="proof-title">My proof for each skill</h3>
-          {match.topMatch && <span className="tag top">Top match</span>}
-        </div>
+        <h3 id="proof-title">My proof for each skill</h3>
         <div className="section-head">
           <p className="score" role="status">
             You match {match.matchedCount} of {match.total} skills
@@ -123,6 +122,7 @@ export function JobDetail({ match, profile, passes, today, onAddProject, applied
                   <ul className="proof">
                     {result.proof.map((item) => (
                       <li key={item.id}>
+                        {!item.submission && (
                         <div className="proof-head">
                           <p className="small">
                             <span className="muted">{kindLabels[item.kind]}: </span>
@@ -130,9 +130,10 @@ export function JobDetail({ match, profile, passes, today, onAddProject, applied
                           </p>
                           <ProofBadge verifiedBy={item.verifiedBy} />
                         </div>
+                        )}
                         <p className="small muted">{item.detail}</p>
                         {item.address && <p className="small address">{item.address}</p>}
-                        {item.work && <TaskWorkDetails work={item.work} />}
+                        {item.submission && <SubmissionCard submission={item.submission} />}
                       </li>
                     ))}
                   </ul>
@@ -151,10 +152,15 @@ export function JobDetail({ match, profile, passes, today, onAddProject, applied
           My gap and how to close it
         </h3>
         {gaps.length === 0 && <p className="muted">No gap. You have proof for every skill.</p>}
+        {submission && !lapsed && (
+          <button type="button" className="link-btn" onClick={onStartTask}>
+            See your task and submission
+          </button>
+        )}
         {gaps.map(({ skill }) => (
           <div key={skill} className="gap">
             <h4>{skill}</h4>
-            {skill === taskSkill ? (
+            {skill === job.taskSkill ? (
               <>
                 {lapsed && (
                   <p className="small error">
@@ -163,11 +169,11 @@ export function JobDetail({ match, profile, passes, today, onAddProject, applied
                   </p>
                 )}
                 <p className="small">
-                  Pass a practical task of about 10 minutes. It then counts for {reach} jobs that ask
-                  for {skill}, for 12 months. It is not supervised.
+                  Do a practical task: download a starter pack, do the work and submit it. It is not
+                  supervised.
                 </p>
                 <button type="button" className="btn secondary" onClick={onStartTask}>
-                  Start the practical task
+                  See the practical task
                 </button>
               </>
             ) : (

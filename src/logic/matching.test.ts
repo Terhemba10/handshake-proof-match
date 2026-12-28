@@ -1,106 +1,41 @@
 import { describe, expect, it } from 'vitest'
-import { jobs } from '../data/jobs'
-import { student } from '../data/student'
-import type { Job, Proof } from '../types'
-import { jobsNeeding, matchJob, rankJobs, withTaskProof } from './matching'
+import { listings } from '../data/jobs'
+import { tasks } from '../data/tasks'
+import { matchJob, withTaskProof } from './matching'
 
-const job = (over: Partial<Job> = {}): Job => ({
-  id: 'j', company: 'C', title: 'T', pay: '', jobType: '', dates: '', posted: '2026-12-01',
-  location: '', hiring: 'anywhere', hiringNote: '', about: '', skills: ['A', 'B', 'C'], ...over,
-})
-const proof = (id: string, skills: string[], verified = false): Proof => ({
-  id, kind: 'github', title: id, detail: '', skills, verifiedBy: verified ? 'account' : null,
-})
+const submission = {
+  projectName: 'P', description: 'A description that is long enough to pass.', link: '',
+  files: ['a.js'], passedOn: '2026-12-28',
+}
 
-describe('matchJob', () => {
-  it('matches a skill with at least one proof item', () => {
-    const m = matchJob(job(), [proof('p', ['A'])])
-    expect(m.skills.map((s) => s.matched)).toEqual([true, false, false])
-    expect(m.matchedCount).toBe(1)
-  })
-
-  it('counts each verified proof item once, and only if it supports the job', () => {
-    const m = matchJob(job(), [proof('p', ['A', 'B'], true), proof('q', ['Z'], true)])
-    expect(m.verifiedProofCount).toBe(1)
-  })
-
-  it('needs every skill and 3 verified skills for Top match', () => {
-    expect(matchJob(job(), [proof('p', ['A', 'B', 'C'], true)]).topMatch).toBe(true)
-    expect(matchJob(job(), [proof('p', ['A', 'B'], true), proof('q', ['C'])]).topMatch).toBe(false)
-    const four = job({ skills: ['A', 'B', 'C', 'D'] })
-    expect(matchJob(four, [proof('p', ['A', 'B', 'C'], true)]).topMatch).toBe(false)
-  })
-})
-
-describe('rankJobs', () => {
-  it('orders by share, then verified items, then newest', () => {
-    const list = [
-      job({ id: 'half', skills: ['A', 'Z'] }),
-      job({ id: 'old', skills: ['B'], posted: '2026-11-01' }),
-      job({ id: 'new', skills: ['B'], posted: '2026-12-09' }),
-      job({ id: 'checked', skills: ['A'] }),
-    ]
-    const ranked = rankJobs(list, [proof('p', ['A'], true), proof('q', ['B'])], false)
-    expect(ranked.map((m) => m.job.id)).toEqual(['checked', 'new', 'old', 'half'])
-  })
-
-  it('uses location only to hide jobs, never to score them', () => {
-    const near = job({ id: 'a', hiring: 'anywhere' })
-    const far = job({ id: 'b', hiring: 'permission' })
-    expect(rankJobs([near, far], [], false).map((m) => m.job.id)).toEqual(['a'])
-    const [x, y] = rankJobs([near, far], [proof('p', ['A'])], true)
-    expect(x.share).toBe(y.share)
-  })
-})
-
-describe('demo data', () => {
-  const skill = 'Automated testing'
-  const today = '2026-12-28'
-  const lumenfold = jobs.find((j) => j.id === 'lumenfold-frontend')!
-
-  it('starts the top software job at 5 of 6 without a badge', () => {
-    const m = matchJob(lumenfold, student.proof)
-    expect([m.matchedCount, m.total, m.topMatch]).toEqual([5, 6, false])
-  })
-
-  it('moves it to 6 of 6, Top match and first place after the task', () => {
-    const after = withTaskProof(student.proof, [{ skill, passedOn: today, answers: [], note: 'n' }], today)
-    const [first] = rankJobs(jobs, after, false)
-    expect(first.job.id).toBe(lumenfold.id)
-    expect([first.matchedCount, first.topMatch]).toEqual([6, true])
-  })
-
-  it('has at least 8 jobs and all three hiring labels', () => {
-    expect(jobs.length).toBeGreaterThanOrEqual(8)
-    expect(new Set(jobs.map((j) => j.hiring)).size).toBe(3)
-  })
-})
-
-describe('reusing a passed task', () => {
-  const skill = 'Automated testing'
-  const passes = [{ skill, passedOn: '2026-12-28', answers: [], note: 'n' }]
-  const needing = jobsNeeding(jobs, skill)
-  const score = (id: string, today: string, list = passes) =>
-    matchJob(jobs.find((j) => j.id === id)!, withTaskProof(student.proof, list, today)).matchedCount
-
-  it('raises the match on every job that needs the skill', () => {
-    expect(needing.length).toBeGreaterThanOrEqual(3)
-    for (const job of needing) {
-      expect(score(job.id, '2026-12-28')).toBe(score(job.id, '2026-12-28', []) + 1)
+describe('the three jobs', () => {
+  it('are the three in the brief, each with its own student and a task', () => {
+    expect(listings.map((l) => l.job.title)).toEqual([
+      'Junior Frontend Engineer', 'Junior Application Security Analyst', 'Staff Nurse',
+    ])
+    expect(new Set(listings.map((l) => l.student.name)).size).toBe(3)
+    for (const { job } of listings) {
+      expect(tasks[job.id]).toBeDefined()
+      expect(job.skills).toContain(job.taskSkill)
     }
   })
 
-  it('counts the jobs from the data', () => {
-    expect(needing.map((j) => j.id).sort()).toEqual(
-      ['harborfinch-web', 'lumenfold-frontend', 'orrery-swe', 'pallas-data'],
-    )
-    expect(jobsNeeding(jobs, 'No such skill')).toEqual([])
+  it('shows the licence on the nursing job', () => {
+    expect(listings[2].job.licence).toContain('NMBI')
   })
 
-  it('stops counting after 12 months, and ranking follows', () => {
-    expect(score('lumenfold-frontend', '2027-12-27')).toBe(6)
-    expect(score('lumenfold-frontend', '2027-12-28')).toBe(5)
-    const later = withTaskProof(student.proof, passes, '2027-12-28')
-    expect(rankJobs(jobs, later, false)[0].job.id).not.toBe('lumenfold-frontend')
+  it.each(listings)('$job.title: the task closes the one gap, then expires', ({ job, student }) => {
+    const count = (today: string, passed = true) =>
+      matchJob(job, withTaskProof(student.proof, job.taskSkill, passed ? submission : undefined, today)).matchedCount
+    expect(count('2026-12-28', false)).toBe(job.skills.length - 1)
+    expect(count('2027-12-27')).toBe(job.skills.length)
+    expect(count('2027-12-28')).toBe(job.skills.length - 1)
+  })
+
+  it('does not let location change the match', () => {
+    const [{ job, student }] = listings
+    const a = matchJob(job, student.proof)
+    const b = matchJob({ ...job, hiring: 'permission', location: 'Elsewhere' }, student.proof)
+    expect(b.skills).toEqual(a.skills)
   })
 })

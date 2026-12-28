@@ -1,38 +1,32 @@
-import { profiles, type ProfileId } from '../data/profiles'
-import type { AddedProject, TaskPass } from '../types'
+import type { AddedProject, Submission } from '../types'
 import { validateProject } from './project'
+import { validateDetails } from './submission'
 
-/** One student's progress. */
+/** What has happened on one job, for that job's invented student. */
 export interface Progress {
-  passes: TaskPass[]
+  submission?: Submission
   projects: AddedProject[]
-  appliedJobIds: string[]
+  applied: boolean
   visibleToEmployers: boolean
 }
 
-export interface DemoState {
-  studentId: ProfileId
-  progress: Record<ProfileId, Progress>
-}
+/** Keyed by job id, so the three students never share anything. */
+export type DemoState = Record<string, Progress>
 
 export const STORAGE_KEY = 'proof-match-demo'
-export const emptyProgress: Progress = { passes: [], projects: [], appliedJobIds: [], visibleToEmployers: false }
-export const emptyState: DemoState = {
-  studentId: 'software',
-  progress: { software: emptyProgress, security: emptyProgress, nursing: emptyProgress },
-}
+export const emptyProgress: Progress = { projects: [], applied: false, visibleToEmployers: false }
+export const emptyState: DemoState = {}
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 const isText = (value: unknown): value is string => typeof value === 'string'
-const list = <T>(value: unknown, keep: (item: unknown) => item is T): T[] =>
-  Array.isArray(value) ? value.filter(keep) : []
 
-const isPass = (value: unknown): value is TaskPass => {
-  const p = value as TaskPass | null
+const isSubmission = (value: unknown): value is Submission => {
+  const s = value as Submission | null
   return (
-    isText(p?.skill) && /^\d{4}-\d{2}-\d{2}$/.test(p.passedOn) &&
-    Array.isArray(p.answers) && p.answers.every(isText) && isText(p.note) && p.note.trim() !== ''
+    isText(s?.projectName) && isText(s.description) && isText(s.link) && isText(s.passedOn) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(s.passedOn) && Array.isArray(s.files) && s.files.every(isText) &&
+    Object.keys(validateDetails(s, false)).length === 0
   )
 }
 
@@ -44,29 +38,21 @@ const isProject = (value: unknown): value is AddedProject => {
   )
 }
 
-function loadProgress(saved: any): Progress {
-  return {
-    passes: list(saved?.passes, isPass),
-    projects: list(saved?.projects, isProject),
-    appliedJobIds: list(saved?.appliedJobIds, isText),
-    visibleToEmployers: saved?.visibleToEmployers === true,
-  }
-}
-
 /** Anything missing, broken or blocked in storage falls back to the empty state. */
 export function loadState(store: () => Store): DemoState {
   try {
     const saved = JSON.parse(store().getItem(STORAGE_KEY) ?? '{}')
-    // Before there were three students, the software student's progress was saved on its own.
-    const byStudent = saved?.progress ?? { software: saved }
-    return {
-      studentId: profiles.find((p) => p.id === saved?.studentId)?.id ?? 'software',
-      progress: {
-        software: loadProgress(byStudent.software),
-        security: loadProgress(byStudent.security),
-        nursing: loadProgress(byStudent.nursing),
-      },
+    const state: DemoState = {}
+    // `jobs` marks the current shape. Older saves are dropped.
+    for (const [jobId, value] of Object.entries<any>(saved?.jobs ?? {})) {
+      state[jobId] = {
+        ...(isSubmission(value?.submission) ? { submission: value.submission } : {}),
+        projects: Array.isArray(value?.projects) ? value.projects.filter(isProject) : [],
+        applied: value?.applied === true,
+        visibleToEmployers: value?.visibleToEmployers === true,
+      }
     }
+    return state
   } catch {
     return emptyState
   }
@@ -75,34 +61,21 @@ export function loadState(store: () => Store): DemoState {
 export function saveState(store: () => Store, state: DemoState): void {
   try {
     // An empty state leaves nothing behind, so a reset really clears storage.
-    if (state === emptyState) store().removeItem(STORAGE_KEY)
-    else store().setItem(STORAGE_KEY, JSON.stringify(state))
+    if (Object.keys(state).length === 0) store().removeItem(STORAGE_KEY)
+    else store().setItem(STORAGE_KEY, JSON.stringify({ jobs: state }))
   } catch {
     // Storage can be blocked. The demo still works until the tab closes.
   }
 }
 
-export function switchStudent(state: DemoState, studentId: ProfileId): DemoState {
-  return { ...state, studentId }
-}
+export const progressFor = (state: DemoState, jobId: string): Progress => state[jobId] ?? emptyProgress
 
-/** Changes only the student who is showing. */
-export function updateCurrent(state: DemoState, change: (p: Progress) => Progress): DemoState {
-  const id = state.studentId
-  return { ...state, progress: { ...state.progress, [id]: change(state.progress[id]) } }
-}
-
-/** A retake replaces the earlier pass, which restarts the 12 months. */
-export function recordPass(progress: Progress, pass: TaskPass): Progress {
-  return { ...progress, passes: [...progress.passes.filter((p) => p.skill !== pass.skill), pass] }
+export function updateJob(state: DemoState, jobId: string, change: (p: Progress) => Progress): DemoState {
+  return { ...state, [jobId]: change(progressFor(state, jobId)) }
 }
 
 /** One entry per skill and link: saving it again updates the title. */
 export function recordProject(progress: Progress, project: AddedProject): Progress {
   const others = progress.projects.filter((p) => p.skill !== project.skill || p.link !== project.link)
   return { ...progress, projects: [...others, project] }
-}
-
-export function recordApplication(progress: Progress, jobId: string, visibleToEmployers: boolean): Progress {
-  return { ...progress, visibleToEmployers, appliedJobIds: [...new Set([...progress.appliedJobIds, jobId])] }
 }

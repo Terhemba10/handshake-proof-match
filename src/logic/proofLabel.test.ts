@@ -15,7 +15,9 @@ describe('proofLabel', () => {
   })
 
   it('says a passed task was not supervised', () => {
-    const proof = taskProof({ skill: 'SQL', passedOn: '2026-12-28', answers: [], note: 'n' })
+    const proof = taskProof('SQL', {
+      projectName: 'P', description: 'd', link: '', files: ['a.js'], passedOn: '2026-12-28',
+    })
     expect(proofLabel(proof.verifiedBy).label).toBe('Practical task passed')
     expect(proofLabel(proof.verifiedBy).tooltip).toContain('not supervised')
   })

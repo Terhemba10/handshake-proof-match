@@ -1,0 +1,59 @@
+SUNPATCH SITE VISITS: START HERE
+Invented company. Practice task for Proof Match, a prototype.
+
+GOAL
+Fix a small booking app so it follows the booking rules, and write tests that
+would catch it if it broke again.
+
+THE BOOKING RULES
+1. A visit can be booked from 1 day ahead up to and including 14 days ahead.
+2. The team does at most 3 visits a day. Once 3 are booked, the day is full.
+3. A cancelled visit does not count towards the 3.
+
+TOOLS
+A computer, a web browser and any text editor (Notepad or TextEdit in plain
+text mode is enough). Nothing to install. About 20 to 30 minutes.
+
+THE FILES
+index.html      the booking app. Double-click to open it.
+app.js          puts the app on screen. You do not need to change it.
+booking.js      the booking rules in code. It has bugs. FIX THIS.
+tests.js        your tests. ADD TO THIS.
+test.html       runs your tests. Double-click to open it.
+test-runner.js  the small test tool. Do not change it.
+AI-DRAFT.md     a sample AI draft. It contains a mistake.
+
+STEPS
+1. Unzip this folder.
+2. Double-click index.html and try booking some visits.
+3. Read the rules above, then read booking.js.
+4. Fix booking.js. Keep the two function names: canBook and visitsOn.
+5. Open tests.js and add tests. Each test looks like the one already there.
+   Use test(...) and expect(...).toBe(...) only.
+6. Double-click test.html. Results show on the page and in the browser console
+   (press F12 to see it). After each change, save and refresh.
+
+HOW TO CHECK, AND WHAT COUNTS AS DONE
+- test.html shows every test passing.
+- booking.js follows all three rules, including cases you did not test.
+- No test expects something the rules do not say.
+- Your tests would fail if any of the rules were broken.
+
+HOW TO PUBLISH FOR FREE
+You need a public https link. One way, with a free GitHub account:
+1. Make a new public repository.
+2. Choose "Add file", then "Upload files", and upload every file in this folder.
+3. In Settings, open Pages, choose "Deploy from a branch", then main, and save.
+4. Wait a minute or two. Your link is shown on that Pages screen.
+Do not put personal details or passwords in the files.
+
+HOW TO SUBMIT
+1. Open https://handshake-proof-match.vercel.app
+2. Open the Junior Frontend Engineer job and go to the practical task.
+3. Under "Submit your work", choose booking.js and tests.js, then "Check my files".
+4. After it passes, add a project name, a description that says how you used AI,
+   and your https link.
+
+USING AI
+You can use AI, such as Claude Code, ChatGPT, Codex or Gemini. Say how you used
+it and what you checked yourself.

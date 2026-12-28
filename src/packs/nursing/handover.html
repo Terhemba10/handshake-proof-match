@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ward handover</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; border-top: 1px solid #ddd; padding: 6px 8px 6px 0; }
+  .line { display: flex; gap: 8px; margin: 8px 0; }
+  .line input { flex: 1; min-width: 0; font: inherit; padding: 6px 8px; }
+  button { font: inherit; padding: 6px 12px; }
+  .draft { border: 1px dashed #888; border-radius: 8px; padding: 12px; }
+</style>
+</head>
+<body>
+<h1>Ward handover</h1>
+<p>Invented patient. This checks attention to records. It is not a clinical assessment.</p>
+
+<h2>Patient record</h2>
+<table>
+  <tr><th>Patient</th><td>Rosa Alvarez, bed 12</td></tr>
+  <tr><th>Admission</th><td>Admitted on Monday after a fall at home</td></tr>
+  <tr><th>Allergy</th><td>Penicillin</td></tr>
+  <tr><th>Dressing</th><td>On the left forearm</td></tr>
+  <tr><th>Observations</th><td>Last taken at 06:00</td></tr>
+  <tr><th>Mobility</th><td>Walks with a frame</td></tr>
+  <tr><th>Preferred name</th><td>Likes to be called Rosie</td></tr>
+  <tr><th>Follow-up</th><td>Phone her daughter at 14:00 with an update</td></tr>
+</table>
+
+<h2>Handover</h2>
+<div class="draft">
+  <p><strong>Sample AI draft.</strong> Written for this prototype, not by a real AI. It contains mistakes. Correct it.</p>
+  <div id="lines"></div>
+  <button type="button" id="add">Add a line</button>
+</div>
+<p><button type="button" id="save">Save handover.json</button> <span id="done" role="status"></span></p>
+
+<script>
+  const draft = [
+    'Rosa Alvarez, bed 12.',
+    'Admitted on Monday after a fall at home.',
+    'Allergies: none.',
+    'Dressing on the right forearm.',
+    'Observations last taken at 08:00.',
+    'Walks with a frame.',
+    'Likes to be called Rosie.',
+  ]
+  const lines = document.getElementById('lines')
+
+  function addLine(text) {
+    const row = document.createElement('div')
+    row.className = 'line'
+    const input = document.createElement('input')
+    input.value = text
+    input.setAttribute('aria-label', 'Handover line')
+    const remove = document.createElement('button')
+    remove.type = 'button'
+    remove.textContent = 'Remove'
+    remove.onclick = () => row.remove()
+    row.append(input, remove)
+    lines.append(row)
+    return input
+  }
+
+  draft.forEach(addLine)
+  document.getElementById('add').onclick = () => addLine('').focus()
+  document.getElementById('save').onclick = () => {
+    const handover = [...lines.querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean)
+    const file = new Blob([JSON.stringify({ handover }, null, 2)], { type: 'application/json' })
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(file)
+    link.download = 'handover.json'
+    link.click()
+    document.getElementById('done').textContent = 'Saved to your downloads folder.'
+  }
+</script>
+</body>
+</html>

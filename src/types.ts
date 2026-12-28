@@ -4,10 +4,15 @@ export type ProofKind =
 /** How an item was verified. `null` means the student added it themselves. */
 export type VerifiedBy = 'account' | 'task' | 'badge' | null
 
-/** What a student did in a practical task, kept so an employer can read it. */
-export interface TaskWork {
-  answers: string[]
-  note: string
+/** A passed task, as the student submitted it. */
+export interface Submission {
+  projectName: string
+  description: string
+  /** Empty only when the task does not require a link. */
+  link: string
+  files: string[]
+  /** Calendar date, YYYY-MM-DD. */
+  passedOn: string
 }
 
 export interface Proof {
@@ -19,7 +24,7 @@ export interface Proof {
   address?: string
   skills: string[]
   verifiedBy: VerifiedBy
-  work?: TaskWork
+  submission?: Submission
 }
 
 export type HiringStatus = 'anywhere' | 'sponsors' | 'permission'
@@ -31,8 +36,6 @@ export interface Job {
   pay: string
   jobType: string
   dates: string
-  /** ISO date. */
-  posted: string
   location: string
   hiring: HiringStatus
   hiringNote: string
@@ -40,6 +43,8 @@ export interface Job {
   licence?: string
   about: string
   skills: string[]
+  /** The skill this job's practical task proves. */
+  taskSkill: string
 }
 
 export interface Student {
@@ -55,10 +60,4 @@ export interface AddedProject {
   skill: string
   title: string
   link: string
-}
-
-export interface TaskPass extends TaskWork {
-  skill: string
-  /** Calendar date, YYYY-MM-DD. */
-  passedOn: string
 }

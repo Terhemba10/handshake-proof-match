@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking tests</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<h1>Booking tests</h1>
+<p id="summary">No result. Check the console (F12) for an error in booking.js or tests.js.</p>
+<ul id="results"></ul>
+<script src="booking.js"></script>
+<script src="test-runner.js"></script>
+<script src="tests.js"></script>
+<script>
+  const passed = results.filter((r) => r.ok).length
+  const summary = passed + ' of ' + results.length + ' tests passed'
+  document.getElementById('summary').textContent = summary
+  console.log(summary)
+  for (const r of results) {
+    const line = (r.ok ? 'PASS ' : 'FAIL ') + r.name + (r.ok ? '' : ' (' + r.why + ')')
+    const item = document.createElement('li')
+    item.textContent = line
+    document.getElementById('results').append(item)
+    console.log(line)
+  }
+</script>
+</body>
+</html>

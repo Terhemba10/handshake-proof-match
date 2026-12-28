@@ -2,37 +2,40 @@
 
 **Live:** https://handshake-proof-match.vercel.app
 
-A prototype of a feature inside a student job search, built for Handshake's "Build Your Take on a Handshake Feature" mission. All people, companies, jobs, badges and links are made up. It is not a Handshake product and uses no Handshake logo or font files.
+A prototype of a feature inside a student job search, built for Handshake's "Build Your Take on a Handshake Feature" mission. All people, companies, jobs, badges, data and example links are made up. It is not a Handshake product and uses no Handshake logo or font files.
 
 ## What it does
 
-On each remote or visa-sponsoring job, a student sees three things, in this order:
+"Show what you can do, wherever you are." Students outside the usual job markets should be judged on what they can do, not filtered out by location. It is student side only.
 
-1. **Can they hire me from here?** Remote from anywhere, sponsors a visa, or needs existing work permission. It does not change work permission law.
-2. **My proof for each skill.** Each item is labelled **Account connected**, **Practical task passed**, **Handshake badge** or **Self-added**. A connected account shows the work is yours, not how good you are.
-3. **My gap and how to close it.**
+There are three jobs, each shown for its own invented student:
 
-Each matched skill has a **Strengthen** button to add a project title and link. It is saved in your browser as **Self-added**, shows on every job that needs the skill and is sent with your application, but it never counts as verified or towards Top match.
-
-Supporting this: a passed practical task counts for every job that needs the skill, for 12 months, and match counts, ranking and the Top match badge update at once. Applying shows exactly which proof will be sent.
-
-## Purpose and assumption
-
-Students outside the usual job markets should be judged on what they can do, not filtered out by location. Location never changes the match score; each job still says honestly whether the employer can hire from where you are.
-
-This assumes Handshake allows accounts from more regions. It does not remove visa, work permission or licence rules. It is student side only: there is no employer side, and "What employers will see" is a preview shown to the student.
-
-## Practical tasks
-
-A **Demo student** switcher (a prototype control, not part of the product) shows three invented students: software, cybersecurity and nursing. Each has their own location, proof, jobs and saved progress.
-
-Each task takes about 10 minutes. It includes a sample AI draft with a deliberate mistake, written for this prototype (there are no AI calls). After passing, the student must write what they used AI for and what they checked. The answers and note are saved with the proof and shown to the employer. Nothing is supervised.
-
-| Task | What it checks | What it does not show |
+| Job | Student | Practical task |
 | --- | --- | --- |
-| Automated testing (junior frontend) | Writing test cases for a booking rule that have no wrong expectations and catch 4 broken versions, mostly at the edges. | Writing test code, choosing tools, or testing anything larger than one rule. |
-| Access control (cybersecurity) | Opening another user's invoice in a pretend app, finding the line at fault, and rejecting a fix that only checks sign-in. | Finding faults in a real system, or any other kind of weakness. The app is simulated and sends nothing. |
-| Handover accuracy (nursing) | Spotting 4 errors or omissions in a handover summary compared with an invented record. | Clinical judgement, diagnosis, treatment or medicines. It is not a clinical assessment and does not replace a licence. |
+| Junior Frontend Engineer | Zawadi Otieno, Nairobi | Fix a booking app and write tests |
+| Junior Application Security Analyst | Minh Anh Tran, Da Nang | Find and fix an access control flaw |
+| Staff Nurse | Joy Dela Cruz, Iloilo | Correct a drafted handover |
+
+The flow is: **job → task → download → do the work → submit → what employers see.**
+
+1. **The job** answers "Can they hire me from here?" (plus the licence for nursing), then shows proof for each skill and the gap.
+2. **The task page** explains the situation, the steps, what you need, how it is checked, what to submit and that AI is allowed. It shows an example of a finished result.
+3. **Download starter pack** saves a zip with a START-HERE file, every file needed and a sample AI draft that contains a mistake. No API keys or paid tools.
+4. **Submit:** upload the finished files. They are checked in your browser. Nothing is uploaded to a server, because there is none.
+5. After passing, add a project name, a description (30 to 500 characters, including how AI was used) and a live https link (optional for nursing).
+6. **What employers will see** shows those, "Automatic checks passed", "Live link not checked" and that the task was not supervised. The same card appears when you apply.
+
+A matched skill also has a **Strengthen** button to add a project title and link as **Self-added** proof.
+
+## The tasks
+
+| Task | What you submit | What is checked | What it does not show |
+| --- | --- | --- | --- |
+| Booking app (frontend) | `booking.js`, `tests.js` | The code follows every booking rule; no test expects something the rules do not say; the tests fail when a rule is broken. | Design, code quality, or testing a larger system. |
+| Invoice app (security) | `access.js` | With users and invoices that are not in the pack: customers get their own invoices and nobody gets anyone else's. | Finding flaws in a real system, sign-in itself, or other kinds of weakness. The sign-in is pretend. |
+| Ward handover (nursing) | `handover.json` | Every fact in the record is there and nothing disagrees with it. | Clinical judgement. It is not a clinical assessment and does not replace a licence. There is no diagnosis or medicine in it. |
+
+The security task needs Node.js 18 or newer (free). The other two need only a browser. The two coding tasks need a computer.
 
 ## Run it
 
@@ -65,40 +68,33 @@ The AI suggested naming the feature "Open Door". I rejected it because it didn't
 
 ## One code design choice
 
-**The app saves what you did, not what it worked out.** When you pass a task, the browser stores the skill, the date, your answers and your note. Every time the screen draws, `withTaskProof` in `src/logic/matching.ts` turns passes that are still in date into proof items, and match counts, ranking and Top match are worked out from that list.
+**Each check is a plain function that takes the file text and returns a list of problems.** `checkBooking`, `checkAccess` and `checkHandover` in `src/check/` know nothing about the screen. An empty list means a pass.
 
-So reuse needs no extra code: any job that asks for the skill sees the same proof. Expiry needs no timer or clean-up: an old pass simply stops being turned into proof. And stored numbers cannot drift out of step, because none are stored. These functions know nothing about the screen or the clock (today's date is passed in), so tests can check what happens a year from now.
+So the tests can run the real starter files and good and bad solutions through the same code the app uses. In the browser, `src/check/inWorker.ts` runs those functions in a Web Worker: a separate thread that can be stopped after 4 seconds, so a loop that never ends cannot freeze the page. The messages are deliberately general, so a failed try does not reveal which input catches a bug or which line is wrong.
 
-Location is not an input to the score. It only decides the hiring line and whether a job is listed.
+## Assumptions
 
-## Assumptions and what already exists elsewhere
-
-Not new:
-
-- Reusable assessments, for example on Mercor.
-- Handshake's work authorization filters and verified skill badges.
-
-What this prototype brings is proof, gaps and hiring eligibility together on the job itself.
-
-Assumptions:
-
+- Handshake would allow accounts from more regions. This does not remove visa, work permission or licence rules.
+- Location never changes the skill match.
 - A skill is matched if one proof item supports it. In a real product, deciding which skills a repo or role supports is the hard part; here it is written by hand.
-- Only practical task passes expire. Connected accounts and badges do not in this prototype.
-- "Visible to employers" controls discovery by other employers. The employer you apply to receives the listed proof either way.
-- Each student has one skill with a practical task.
-- The licence lines name real regulators, but the jobs are invented and real requirements need checking for each country.
-- Hiring labels would come from the employer and need checking per country.
+- Only task passes expire, after 12 months.
+- The licence line names a real regulator, but the job is invented and real requirements need checking.
 
-## Limitations
+Not new: reusable assessments (for example on Mercor) and Handshake's work authorization filters and verified skill badges. What this brings is proof, the gap and hiring eligibility together on the job, with a task that produces something an employer can open.
 
-- **Tasks are not supervised.** Someone else, or an AI, could do them, and the note about AI use is the student's own word.
-- **Each task is small and fixed.** Answers can be shared, retries are unlimited, and the feedback after a failed try helps with the next one, most of all in the nursing task.
-- **A pass is evidence for an employer to weigh, not a certification.** Employers decide whether to accept it.
-- **Ranking by share favours jobs with fewer requirements.** A 4 of 4 job sits above a 5 of 6 one.
+## Limits
+
+- **Tasks are not supervised.** Someone else, or an AI, could do them, and the description is the student's own word.
+- **The checks can be read or bypassed.** They run in the student's browser and the source is public. A real product would check on a server.
+- **The checks are narrow.** The handover check looks for words and times, so an unusual but correct phrasing can fail and a clumsy sentence can pass.
+- **Links are not checked.** Only their shape (https and a domain) is validated.
+- **Retries are unlimited.**
+- **A pass is evidence for an employer to weigh, not a certification.**
 
 ## Next steps
 
-- **Harder "Advanced" tasks.** A longer practical task for each skill, so a student can show more than the basics. Employers would decide how much weight to give it.
+- Run checks on a server, and open the live link.
+- Harder "Advanced" tasks, so a student can show more than the basics.
 
 ## How I'd tell if it works
 

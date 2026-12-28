@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunpatch site visits</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+  input, button { font: inherit; padding: 6px 10px; }
+  li.cancelled { text-decoration: line-through; color: #666; }
+  #message { font-weight: 700; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>Book a site visit</h1>
+<form id="form">
+  <label for="date">Visit date</label>
+  <input id="date" type="date" required>
+  <button>Book</button>
+</form>
+<p id="message" role="status"></p>
+<h2>Visits</h2>
+<ul id="list"></ul>
+<p>Invented data for a practice task.</p>
+<script src="booking.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

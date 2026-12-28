@@ -1,7 +1,8 @@
 import type { Student } from '../types'
 
 interface Props {
-  student: Student
+  /** The student of the job on screen, if one is. */
+  student?: Student
   query: string
   onQuery: (q: string) => void
 }
@@ -20,8 +21,8 @@ export function TopBar({ student, query, onQuery }: Props) {
           onChange={(e) => onQuery(e.target.value)}
         />
       </form>
-      <span className="avatar" role="img" aria-label={`Profile: ${student.name}`}>
-        {student.initials}
+      <span className="avatar" role="img" aria-label={student ? `Profile: ${student.name}` : 'Profile'}>
+        {student?.initials}
       </span>
     </header>
   )
