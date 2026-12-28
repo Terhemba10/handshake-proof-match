@@ -1,0 +1,56 @@
+export type ProofKind = 'github' | 'live' | 'linkedin' | 'mission' | 'certificate' | 'challenge'
+
+/** How an item was verified. `null` means the student added it themselves. */
+export type CheckedBy = 'account' | 'challenge' | null
+
+export interface Proof {
+  id: string
+  kind: ProofKind
+  title: string
+  detail: string
+  /** Shown as text only: every address in this prototype is made up. */
+  address?: string
+  skills: string[]
+  checkedBy: CheckedBy
+}
+
+export type HiringStatus = 'anywhere' | 'sponsors' | 'permission'
+
+export interface Job {
+  id: string
+  company: string
+  title: string
+  pay: string
+  jobType: string
+  dates: string
+  /** ISO date. */
+  posted: string
+  location: string
+  hiring: HiringStatus
+  hiringNote: string
+  about: string
+  skills: string[]
+}
+
+export interface Student {
+  name: string
+  initials: string
+  city: string
+  country: string
+  headline: string
+  proof: Proof[]
+}
+
+export interface Question {
+  id: string
+  prompt: string
+  code?: string
+  options: string[]
+  answer: number
+}
+
+export interface Challenge {
+  skill: string
+  passMark: number
+  questions: Question[]
+}
